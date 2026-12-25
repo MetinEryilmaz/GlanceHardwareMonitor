@@ -7,6 +7,11 @@
 
 Libre Hardware Monitor is free software that can monitor the temperature sensors, fan speeds, voltages, load and clock speeds of your computer. 
 
+> [!NOTE]
+> This is a fork of [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) with a new interface for the Avalonia application:
+> a dashboard, memory use by app, themes, an overlay, desktop widgets and a small display on the Windows taskbar.
+> It is not made or supported by the LibreHardwareMonitor team.
+
 ## What's included?
 | Name| Build Status |
 | --- | --- |
@@ -23,9 +28,12 @@ You can read information from devices such as:
 - Network cards
 
 ## Where can I download it?
-You can download the latest release [here](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases).
+**This fork:** download `LibreHardwareMonitor.exe` for 64-bit Windows [here](https://github.com/MetinEryilmaz/LibreHardwareMonitor/releases).
+It is a test version. It needs no installation; put it in its own folder, because it saves its settings next to itself.
 
-### Nightly builds
+**The original:** download the latest release of LibreHardwareMonitor [here](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases).
+
+### Nightly builds of the original
 If you have a **GitHub** account, you can download nightly builds [here](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/actions).
 
 Otherwise, you can download the *latest* nightly build
