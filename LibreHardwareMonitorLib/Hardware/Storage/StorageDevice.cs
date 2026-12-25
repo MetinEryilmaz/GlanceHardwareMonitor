@@ -423,8 +423,9 @@ public sealed class StorageDevice : Hardware, ISmart
 
         DISK_PERFORMANCE diskPerformance = new();
 
+        // The counters need no access to the contents of the drive. Without that access they work without administrator rights.
         using var handle = PInvoke.CreateFile(_storage.DevicePath,
-                                              (uint)FileAccess.ReadWrite,
+                                              0,
                                               FILE_SHARE_MODE.FILE_SHARE_READ | FILE_SHARE_MODE.FILE_SHARE_WRITE,
                                               null,
                                               FILE_CREATION_DISPOSITION.OPEN_EXISTING,
