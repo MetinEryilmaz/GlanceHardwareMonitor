@@ -53,8 +53,12 @@ Otherwise, you can download the *latest* nightly build
 or [here (Avalonia)](https://nightly.link/LibreHardwareMonitor/LibreHardwareMonitor/workflows/master/master/LibreHardwareMonitor.Avalonia%20%28win-x64%29.zip).
 
 ## How can I help improve it?
-The LibreHardwareMonitor team welcomes feedback and contributions!<br/>
-You can check if it works properly on your motherboard. For many manufacturers, the way of reading data differs a bit, so if you notice any inaccuracies, please send us a pull request. If you have any suggestions or improvements, don't hesitate to create an issue.
+**Sensors and readings** come from [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor), and its team welcomes feedback and contributions.
+Many motherboard manufacturers do things a bit differently. If a reading is wrong, check whether the original application shows the same.
+If it does, create an [issue](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/issues) or a pull request there.
+
+**The new interface** belongs to this fork. Please report problems with it and suggestions [here](https://github.com/MetinEryilmaz/GlanceHardwareMonitor/issues),
+not to the LibreHardwareMonitor team.
 
 ### Which .NET versions are supported?
 
@@ -148,18 +152,19 @@ Close all open computer sessions before changing the selected driver or calling 
 ## Warning
 
 > [!WARNING]
-> We're **not affiliated** with `librehardwaremonitor.com`.<br>
+> The LibreHardwareMonitor team is **not affiliated** with `librehardwaremonitor.com`, and neither is this fork.<br>
 > For your safety, please avoid using that site.
 
 ## Acknowledgements
 
-Many thanks to all contributors listed below, and to JetBrains for providing tooling.
+Many thanks to the LibreHardwareMonitor team and all contributors listed below. This fork is built on their work.
+The original project also thanks JetBrains for providing tooling.
 
 <a href="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=LibreHardwareMonitor/LibreHardwareMonitor" />
 </a>
 
 ## License
-LibreHardwareMonitor is free and open source software licensed under MPL 2.0.
+Glance Hardware Monitor is free and open source software licensed under MPL 2.0, like LibreHardwareMonitor.
 Some parts of LibreHardwareMonitor are licensed under different terms, see
 [THIRD-PARTY-LICENSES](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/blob/master/THIRD-PARTY-NOTICES.txt).
