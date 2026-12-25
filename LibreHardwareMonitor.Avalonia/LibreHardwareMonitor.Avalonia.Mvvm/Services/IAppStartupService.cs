@@ -25,9 +25,11 @@ public interface IAppStartupService
     /// </summary>
     /// <param name="enabled">Whether to register the application.</param>
     /// <param name="priority">The process priority to configure when registering the application.</param>
+    /// <param name="asAdministrator">Whether Windows starts the application with administrator rights. Other systems ignore this value.</param>
+    /// <exception cref="InvalidOperationException">The change needs administrator rights and Windows did not grant them.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The registration is being enabled with an undefined priority.</exception>
     /// <exception cref="PlatformNotSupportedException">The operating system does not support desktop sign-in registration.</exception>
-    void SetEnabled(bool enabled, StartupPriority priority);
+    void SetEnabled(bool enabled, StartupPriority priority, bool asAdministrator);
 
     /// <summary>
     /// Updates the priority of the current application's active sign-in registration.

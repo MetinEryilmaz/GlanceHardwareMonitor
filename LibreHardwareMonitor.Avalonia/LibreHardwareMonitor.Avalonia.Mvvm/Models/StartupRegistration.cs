@@ -7,4 +7,5 @@ namespace LibreHardwareMonitor.Avalonia.Mvvm.Models;
 /// </summary>
 /// <param name="IsEnabled">Whether the registration is enabled.</param>
 /// <param name="Priority">The configured priority. Null indicates a disabled registration or an unknown priority.</param>
-public readonly record struct StartupRegistration(bool IsEnabled, StartupPriority? Priority);
+/// <param name="IsElevated">Whether the application starts with administrator rights.</param>
+public readonly record struct StartupRegistration(bool IsEnabled, StartupPriority? Priority, bool IsElevated = false);

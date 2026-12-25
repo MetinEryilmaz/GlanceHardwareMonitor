@@ -19,7 +19,7 @@ public sealed class SingleInstance : IDisposable
     private static readonly TimeSpan Attempt = TimeSpan.FromMilliseconds(200);
 
     private readonly Mutex _mutex;
-    private readonly CancellationTokenSource _cancellation = new();
+    private CancellationTokenSource _cancellation = new();
 
     private SingleInstance(Mutex mutex)
     {
@@ -56,7 +56,14 @@ public sealed class SingleInstance : IDisposable
     /// Calls back on another thread whenever a second copy was started.
     /// </summary>
     /// <param name="requested">The callback.</param>
-    public void Listen(Action requested) => _ = Task.Run(() => ListenAsync(requested, _cancellation.Token));
+    public void Listen(Action requested)
+    {
+        if (_cancellation.IsCancellationRequested)
+            _cancellation = new CancellationTokenSource();
+
+        CancellationToken cancellationToken = _cancellation.Token;
+        _ = Task.Run(() => ListenAsync(requested, cancellationToken));
+    }
 
     /// <summary>
     /// Stops answering other copies, because this one is closing.

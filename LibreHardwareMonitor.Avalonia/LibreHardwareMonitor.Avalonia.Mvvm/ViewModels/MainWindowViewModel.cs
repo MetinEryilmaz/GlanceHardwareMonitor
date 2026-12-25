@@ -46,6 +46,8 @@ public sealed class MainWindowViewModel : ObservableObject
 
     private AppPage _page;
     private AppUsageSnapshot _latestUsage;
+    private bool _isWindowShown = true;
+    private int _missingTemperatures;
 
     private bool _showValueColumn;
     private bool _showMinColumn;
@@ -69,6 +71,7 @@ public sealed class MainWindowViewModel : ObservableObject
 
         NavigateCommand = new RelayCommand<AppPage>(page => Page = page);
         ResetMinMaxCommand = new RelayCommand(() => MinMaxResetRequested?.Invoke());
+        RestartAsAdministratorCommand = new AsyncRelayCommand(() => AdministratorRequested?.Invoke() ?? Task.CompletedTask);
 
         Overlay = new OverlayViewModel(settings.Overlay, _readings);
         Widgets = new WidgetsViewModel(settings.Widgets, _readings);
@@ -81,6 +84,11 @@ public sealed class MainWindowViewModel : ObservableObject
     /// Occurs when the minimum and maximum readings should start over.
     /// </summary>
     public event Action MinMaxResetRequested;
+
+    /// <summary>
+    /// Occurs when the application should start again with administrator rights.
+    /// </summary>
+    public event Func<Task> AdministratorRequested;
 
     /// <summary>
     /// Gets the cards of the dashboard.
@@ -121,6 +129,34 @@ public sealed class MainWindowViewModel : ObservableObject
     /// Gets the command that restarts the minimum and maximum readings.
     /// </summary>
     public IRelayCommand ResetMinMaxCommand { get; }
+
+    /// <summary>
+    /// Gets the command that starts the application again with administrator rights.
+    /// </summary>
+    public IAsyncRelayCommand RestartAsAdministratorCommand { get; }
+
+    /// <summary>
+    /// Gets whether the processor temperature is missing because Windows only allows it with administrator rights.
+    /// </summary>
+    public bool NeedsAdministrator => IsProcessorTemperatureMissing && !Environment.IsPrivilegedProcess;
+
+    /// <summary>
+    /// Gets whether the processor temperature is missing even with administrator rights.
+    /// </summary>
+    public bool IsSensorDriverMissing => IsProcessorTemperatureMissing && Environment.IsPrivilegedProcess;
+
+    /// <summary>
+    /// Gets or sets whether the main window is on the screen. Its pages rest while it is hidden or minimized.
+    /// </summary>
+    public bool IsWindowShown
+    {
+        get { return _isWindowShown; }
+        set
+        {
+            if (SetProperty(ref _isWindowShown, value))
+                UpdatePage();
+        }
+    }
 
     /// <summary>
     /// Gets the open page.
@@ -164,7 +200,7 @@ public sealed class MainWindowViewModel : ObservableObject
     public bool IsTaskbarPage => Page == AppPage.Taskbar;
 
     /// <summary>Gets whether the open page shows the running apps.</summary>
-    public bool NeedsAppUsage => IsDashboardPage || IsAppsPage;
+    public bool NeedsAppUsage => IsWindowShown && (IsDashboardPage || IsAppsPage);
 
     /// <summary>Gets whether monitoring stopped with an error.</summary>
     public bool HasError => _monitoringError != null;
@@ -280,9 +316,10 @@ public sealed class MainWindowViewModel : ObservableObject
         _readings.Add(Dashboard.Readings);
         UpdateCards();
 
-        if (IsSensorsPage)
+        if (IsWindowShown && IsSensorsPage)
             _tree.Reconcile(Hardware, snapshot.Roots);
 
+        UpdateSensorAccess();
         UpdateStatus();
     }
 
@@ -297,6 +334,9 @@ public sealed class MainWindowViewModel : ObservableObject
         _readings.Add(snapshot);
         UpdateCards();
 
+        if (!IsWindowShown)
+            return;
+
         if (IsDashboardPage)
             DashboardApps.Apply(snapshot);
         else if (IsAppsPage)
@@ -308,6 +348,25 @@ public sealed class MainWindowViewModel : ObservableObject
     /// </summary>
     /// <param name="snapshot">The reading.</param>
     public void Apply(GameSnapshot snapshot) => Overlay.Apply(snapshot);
+
+    // The first readings after the start can be incomplete.
+    private bool IsProcessorTemperatureMissing => OperatingSystem.IsWindows() && _missingTemperatures >= 3;
+
+    /// <summary>
+    /// Notices whether the processor temperature stays missing.
+    /// </summary>
+    private void UpdateSensorAccess()
+    {
+        bool wasMissing = IsProcessorTemperatureMissing;
+
+        _missingTemperatures = Dashboard.Readings.Processor is { Temperature: null } ? Math.Min(_missingTemperatures + 1, 3) : 0;
+
+        if (IsProcessorTemperatureMissing == wasMissing)
+            return;
+
+        OnPropertyChanged(nameof(NeedsAdministrator));
+        OnPropertyChanged(nameof(IsSensorDriverMissing));
+    }
 
     /// <summary>
     /// Shows the current readings in the overlay, the widgets and the taskbar display.
@@ -324,11 +383,11 @@ public sealed class MainWindowViewModel : ObservableObject
     /// </summary>
     private void UpdatePage()
     {
-        Overlay.IsPageOpen = IsOverlayPage;
-        Widgets.IsPageOpen = IsWidgetsPage;
-        Taskbar.IsPageOpen = IsTaskbarPage;
+        Overlay.IsPageOpen = IsWindowShown && IsOverlayPage;
+        Widgets.IsPageOpen = IsWindowShown && IsWidgetsPage;
+        Taskbar.IsPageOpen = IsWindowShown && IsTaskbarPage;
 
-        if (IsSensorsPage && _latestSnapshot != null)
+        if (IsWindowShown && IsSensorsPage && _latestSnapshot != null)
             _tree.Reconcile(Hardware, _latestSnapshot.Roots);
 
         if (_latestUsage != null)

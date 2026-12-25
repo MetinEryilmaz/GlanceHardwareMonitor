@@ -15,15 +15,19 @@ internal static class Program
     /// Starts the desktop application, or shows the window of the copy that already runs.
     /// </summary>
     /// <param name="args">The command-line arguments.</param>
+    /// <returns>The exit code. Zero indicates success.</returns>
     [STAThread]
-    private static void Main(string[] args)
+    private static int Main(string[] args)
     {
+        if (AdministratorCopy.TryRunTask(args, out int exitCode))
+            return exitCode;
+
         using SingleInstance instance = SingleInstance.Claim();
 
         if (instance == null)
-            return;
+            return 0;
 
-        BuildAvaloniaApp()
+        return BuildAvaloniaApp()
             .AfterSetup(builder => ((App)builder.Instance).SingleInstance = instance)
             .StartWithClassicDesktopLifetime(args);
     }

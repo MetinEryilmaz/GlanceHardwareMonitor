@@ -14,6 +14,9 @@ public sealed partial class TaskbarGrid : UserControl
     /// <summary>Defines the <see cref="IsOnLightTaskbar"/> property.</summary>
     public static readonly StyledProperty<bool> IsOnLightTaskbarProperty = AvaloniaProperty.Register<TaskbarGrid, bool>(nameof(IsOnLightTaskbar));
 
+    /// <summary>Defines the <see cref="ColumnSpacing"/> property.</summary>
+    public static readonly StyledProperty<double> ColumnSpacingProperty = AvaloniaProperty.Register<TaskbarGrid, double>(nameof(ColumnSpacing), 12);
+
     /// <summary>
     /// Loads the XAML.
     /// </summary>
@@ -27,5 +30,12 @@ public sealed partial class TaskbarGrid : UserControl
     {
         get { return GetValue(IsOnLightTaskbarProperty); }
         set { SetValue(IsOnLightTaskbarProperty, value); }
+    }
+
+    /// <summary>Gets or sets the distance between two columns.</summary>
+    public double ColumnSpacing
+    {
+        get { return GetValue(ColumnSpacingProperty); }
+        set { SetValue(ColumnSpacingProperty, value); }
     }
 }

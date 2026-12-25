@@ -63,10 +63,21 @@
             </ScrollViewer>
 
             <Grid Grid.Row="1" Margin="28,24,28,16" RowDefinitions="Auto,*,Auto" IsVisible="{Binding IsSensorsPage}">
-                <DockPanel>
-                    <Button Classes="outline" DockPanel.Dock="Right" Command="{Binding ResetMinMaxCommand}" Content="{DynamicResource DashboardResetMinMax}"/>
-                    <TextBlock Classes="body page" Text="{DynamicResource NavAllSensors}"/>
-                </DockPanel>
+                <StackPanel Spacing="16">
+                    <DockPanel>
+                        <Button Classes="outline" DockPanel.Dock="Right" Command="{Binding ResetMinMaxCommand}" Content="{DynamicResource DashboardResetMinMax}"/>
+                        <TextBlock Classes="body page" Text="{DynamicResource NavAllSensors}"/>
+                    </DockPanel>
+                    <Border Classes="card" IsVisible="{Binding NeedsAdministrator}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                            <TextBlock Classes="body" VerticalAlignment="Center" Text="{DynamicResource SensorAccessNote}" TextWrapping="Wrap"/>
+                            <Button Grid.Column="1" Classes="outline" VerticalAlignment="Center" Command="{Binding RestartAsAdministratorCommand}" Content="{DynamicResource SensorAccessRestart}"/>
+                        </Grid>
+                    </Border>
+                    <Border Classes="card" IsVisible="{Binding IsSensorDriverMissing}">
+                        <TextBlock Classes="body" Text="{DynamicResource SensorDriverMissingNote}" TextWrapping="Wrap"/>
+                    </Border>
+                </StackPanel>
                     <tree:TreeDataGrid Grid.Row="1"
                                        Margin="0,16,0,0"
                                        ItemsSource="{Binding Hardware}"

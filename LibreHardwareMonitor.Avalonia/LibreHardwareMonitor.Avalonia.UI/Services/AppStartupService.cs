@@ -11,6 +11,7 @@ using BlackSharp.Platform.Startup.Utilities;
 using LibreHardwareMonitor.Avalonia.Mvvm.Models;
 using LibreHardwareMonitor.Avalonia.Mvvm.Services;
 using Microsoft.Win32.TaskScheduler;
+using LanguageResources = LibreHardwareMonitor.Avalonia.Localization.Resources.Resources;
 using ScheduledTask = Microsoft.Win32.TaskScheduler.Task;
 
 namespace LibreHardwareMonitor.Avalonia.UI.Services;
@@ -55,31 +56,32 @@ internal sealed class AppStartupService : IAppStartupService
                 ProcessPriorityClass.Normal => StartupPriority.Normal,
                 ProcessPriorityClass.AboveNormal or ProcessPriorityClass.High or ProcessPriorityClass.RealTime => StartupPriority.High,
                 _ => null
-            });
+            }, IsElevatedWindowsTask(task));
         }
 
         return OperatingSystem.IsLinux() ? GetLinuxRegistration(GetLinuxDesktopEntryPath()) : default;
     }
 
     /// <inheritdoc/>
-    public void SetEnabled(bool enabled, StartupPriority priority) =>
-        SetRegistration(enabled, priority, requireActiveRegistration: false);
+    public void SetEnabled(bool enabled, StartupPriority priority, bool asAdministrator) =>
+        SetRegistration(enabled, priority, asAdministrator, requireActiveRegistration: false);
 
     /// <inheritdoc/>
     public void UpdatePriority(StartupPriority priority) =>
-        SetRegistration(true, priority, requireActiveRegistration: true);
+        SetRegistration(true, priority, asAdministrator: null, requireActiveRegistration: true);
 
     /// <summary>
     /// Routes a sign-in registration change to the current operating system.
     /// </summary>
     /// <param name="enabled">Whether the registration should be enabled.</param>
     /// <param name="priority">The priority for an enabled registration.</param>
+    /// <param name="asAdministrator">Whether Windows starts the application with administrator rights. A null value keeps the current state.</param>
     /// <param name="requireActiveRegistration">Whether the current application must already have an active registration.</param>
     /// <exception cref="PlatformNotSupportedException">The operating system does not support desktop sign-in registration.</exception>
-    private static void SetRegistration(bool enabled, StartupPriority priority, bool requireActiveRegistration)
+    private static void SetRegistration(bool enabled, StartupPriority priority, bool? asAdministrator, bool requireActiveRegistration)
     {
         if (OperatingSystem.IsWindows())
-            SetWindowsEntryEnabled(enabled, priority, requireActiveRegistration);
+            SetWindowsEntryEnabled(enabled, priority, asAdministrator, requireActiveRegistration);
         else if (OperatingSystem.IsLinux())
             SetLinuxEntryEnabled(GetLinuxDesktopEntryPath(), enabled, priority, requireActiveRegistration);
         else
@@ -102,16 +104,70 @@ internal sealed class AppStartupService : IAppStartupService
 
     /// <summary>
     /// Creates, refreshes or removes the current user's Windows logon task.
+    /// Asks for administrator rights if the change needs them.
     /// </summary>
     /// <param name="enabled">Whether the logon task should be registered.</param>
     /// <param name="priority">The process priority to configure when registering the logon task.</param>
+    /// <param name="asAdministrator">Whether the logon task starts the application with administrator rights. A null value keeps the current state.</param>
     /// <param name="requireActiveRegistration">Whether the current application must already have an active logon task.</param>
-    /// <exception cref="ArgumentOutOfRangeException">The logon task is being registered with an undefined priority.</exception>
-    /// <exception cref="InvalidOperationException">An active logon task is required and the current application has none.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// An active logon task is required and the current application has none, or Windows did not grant the rights.
+    /// </exception>
     [SupportedOSPlatform("windows")]
-    private static void SetWindowsEntryEnabled(bool enabled, StartupPriority priority, bool requireActiveRegistration)
+    private static void SetWindowsEntryEnabled(bool enabled, StartupPriority priority, bool? asAdministrator, bool requireActiveRegistration)
     {
         var userSid = GetWindowsUserSid();
+        bool isElevated;
+
+        using (var service = new TaskService())
+        using (var task = service.GetTask(WindowsTaskPrefix + userSid))
+        {
+            if (requireActiveRegistration && !IsActiveWindowsRegistration(task))
+                throw new InvalidOperationException("The application has no active sign-in entry.");
+
+            if (!enabled && !IsCurrentWindowsTask(task))
+                return;
+
+            isElevated = IsElevatedWindowsTask(task);
+        }
+
+        bool elevate = enabled && (asAdministrator ?? isElevated);
+
+        // Windows protects tasks with administrator rights from programs without them.
+        if (Environment.IsPrivilegedProcess || !(elevate || isElevated))
+        {
+            try
+            {
+                ChangeWindowsEntry(userSid, enabled, priority, elevate);
+                return;
+            }
+            catch (UnauthorizedAccessException) when (!Environment.IsPrivilegedProcess)
+            {
+                // The task was created by a copy with administrator rights.
+            }
+        }
+
+        if (!AdministratorCopy.TryChangeSignIn(userSid, enabled, priority, elevate))
+            throw new InvalidOperationException(LanguageResources.SettingsStartAsAdministratorDenied);
+    }
+
+    /// <summary>
+    /// Creates, refreshes or removes the Windows logon task with the rights of this copy.
+    /// </summary>
+    /// <param name="userSid">The security identifier of the user who owns the task. It has to be the current user.</param>
+    /// <param name="enabled">Whether the logon task should be registered.</param>
+    /// <param name="priority">The process priority to configure when registering the logon task.</param>
+    /// <param name="asAdministrator">Whether the logon task starts the application with administrator rights.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The logon task is being registered with an undefined priority.</exception>
+    /// <exception cref="InvalidOperationException">The rights were granted by another account.</exception>
+    /// <exception cref="UnauthorizedAccessException">This copy lacks the administrator rights that the task needs.</exception>
+    [SupportedOSPlatform("windows")]
+    internal static void ChangeWindowsEntry(string userSid, bool enabled, StartupPriority priority, bool asAdministrator)
+    {
+        // The task of another account would not start with the rights that were granted here.
+        if (userSid != GetWindowsUserSid())
+            throw new InvalidOperationException("The administrator rights belong to another account.");
+
         var taskName = WindowsTaskPrefix + userSid;
 
         using var service = new TaskService();
@@ -133,7 +189,7 @@ internal sealed class AppStartupService : IAppStartupService
             _ => throw new ArgumentOutOfRangeException(nameof(priority))
         };
 
-        if (IsActiveWindowsRegistration(task))
+        if (IsActiveWindowsRegistration(task) && IsElevatedWindowsTask(task) == asAdministrator)
         {
             // Update the priority of the task that launches this installation.
             if (task.Definition.Settings.Priority != processPriority)
@@ -145,9 +201,6 @@ internal sealed class AppStartupService : IAppStartupService
             return;
         }
 
-        if (requireActiveRegistration)
-            throw new InvalidOperationException("The application has no active sign-in entry.");
-
         // Register the priority with the rest of the per-user logon task definition.
         var command = CreateStartupCommand();
         var arguments = string.Join(" ", command.Arguments.Select(StartupArgumentQuoting.QuoteWindowsArgument));
@@ -157,7 +210,7 @@ internal sealed class AppStartupService : IAppStartupService
 
         definition.Principal.UserId = userSid;
         definition.Principal.LogonType = TaskLogonType.InteractiveToken;
-        definition.Principal.RunLevel = TaskRunLevel.LUA; // The UI does not require elevated privileges.
+        definition.Principal.RunLevel = asAdministrator ? TaskRunLevel.Highest : TaskRunLevel.LUA;
 
         definition.Triggers.Add(new LogonTrigger { UserId = userSid, Enabled = true });
 
@@ -170,8 +223,32 @@ internal sealed class AppStartupService : IAppStartupService
 
         definition.Actions.Add(new ExecAction(command.ExecutablePath, arguments, command.WorkingDirectory));
 
+        // The old task must stay if Windows is going to refuse the new one.
+        if (asAdministrator && !Environment.IsPrivilegedProcess)
+            throw new UnauthorizedAccessException();
+
+        // A replaced task would keep its owner and its access rights.
+        if (task != null)
+            service.RootFolder.DeleteTask(taskName, exceptionOnNotExists: false);
+
         using var registeredTask = service.RootFolder.RegisterTaskDefinition(
-            taskName, definition, TaskCreation.CreateOrUpdate, userSid, null, TaskLogonType.InteractiveToken);
+            taskName, definition, TaskCreation.CreateOrUpdate, userSid, null, TaskLogonType.InteractiveToken, GetWindowsTaskAccess(userSid, asAdministrator));
+    }
+
+    /// <summary>
+    /// Describes who may change the logon task.
+    /// </summary>
+    /// <param name="userSid">The security identifier of the user who owns the task.</param>
+    /// <param name="asAdministrator">Whether the task starts the application with administrator rights.</param>
+    /// <returns>The access rights in the security descriptor definition language.</returns>
+    private static string GetWindowsTaskAccess(string userSid, bool asAdministrator)
+    {
+        const string administratorsAndSystem = "D:P(A;;FA;;;BA)(A;;FA;;;SY)";
+
+        // Programs without administrator rights may only read a task that has them. Otherwise they could start anything with it.
+        return asAdministrator
+            ? $"O:BA{administratorsAndSystem}(A;;FR;;;{userSid})"
+            : $"{administratorsAndSystem}(A;;FA;;;{userSid})";
     }
 
     /// <summary>
@@ -261,6 +338,14 @@ internal sealed class AppStartupService : IAppStartupService
     [SupportedOSPlatform("windows")]
     private static bool IsActiveWindowsRegistration(ScheduledTask task) =>
         task?.Enabled == true && IsCurrentWindowsTask(task) && HasEnabledLogonTrigger(task.Definition.Triggers);
+
+    /// <summary>
+    /// Checks whether a task starts its program with administrator rights.
+    /// </summary>
+    /// <param name="task">The registered task. A null value specifies a missing task.</param>
+    /// <returns>Whether the task has administrator rights.</returns>
+    [SupportedOSPlatform("windows")]
+    private static bool IsElevatedWindowsTask(ScheduledTask task) => task?.Definition.Principal.RunLevel == TaskRunLevel.Highest;
 
     /// <summary>
     /// Checks the task's triggers for an enabled sign-in trigger.
@@ -421,7 +506,7 @@ internal sealed class AppStartupService : IAppStartupService
     /// </summary>
     /// <returns>The executable, arguments and working directory to register.</returns>
     /// <exception cref="InvalidOperationException">The executable or managed entry assembly path is unavailable.</exception>
-    private static StartupCommand CreateStartupCommand()
+    internal static StartupCommand CreateStartupCommand()
     {
         var executable = Environment.ProcessPath
             ?? throw new InvalidOperationException("The application executable path is unavailable.");

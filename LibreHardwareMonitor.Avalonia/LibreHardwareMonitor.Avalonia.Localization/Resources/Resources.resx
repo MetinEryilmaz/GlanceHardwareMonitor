@@ -316,6 +316,15 @@
   <data name="SettingsStartAtLoginUnavailableToolTip" xml:space="preserve">
     <value>Automatic startup is unavailable on this system.</value>
   </data>
+  <data name="SettingsStartAsAdministrator" xml:space="preserve">
+    <value>With administrator rights</value>
+  </data>
+  <data name="SettingsStartAsAdministratorToolTip" xml:space="preserve">
+    <value>Shows the processor temperature right after you sign in, without a question from Windows. Windows asks once when you save. A program that can replace the app's file would get these rights as well, so only turn this on on a PC you trust.</value>
+  </data>
+  <data name="SettingsStartAsAdministratorDenied" xml:space="preserve">
+    <value>Windows did not allow the change. It needs administrator rights from your own account.</value>
+  </data>
   <data name="SettingsStartupPriority" xml:space="preserve">
     <value>Startup priority</value>
   </data>
@@ -335,7 +344,7 @@
     <value>Start minimized</value>
   </data>
   <data name="SettingsStartMinimizedToolTip" xml:space="preserve">
-    <value>Opens the main window in a minimized state.</value>
+    <value>Opens the main window in a minimized state. If the app keeps running in the system tray, it starts there without a window.</value>
   </data>
   <data name="SettingsAppearanceAndUnits" xml:space="preserve">
     <value>Appearance and units</value>
@@ -1029,5 +1038,29 @@
   </data>
   <data name="AppsReleaseDeniedFormat" xml:space="preserve">
     <value>{0}: Windows does not allow this app to release the memory.</value>
+  </data>
+  <data name="TrayOpen" xml:space="preserve">
+    <value>Open Hardware Monitor</value>
+  </data>
+  <data name="TrayExit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="SettingsKeepInTray" xml:space="preserve">
+    <value>Keep running in the system tray</value>
+  </data>
+  <data name="SettingsKeepInTrayToolTip" xml:space="preserve">
+    <value>Closing the window only hides it. The overlay, the widgets and the taskbar display stay open. Use the icon next to the clock to open the window or to exit.</value>
+  </data>
+  <data name="TaskbarSpacing" xml:space="preserve">
+    <value>Distance between the columns</value>
+  </data>
+  <data name="SensorAccessNote" xml:space="preserve">
+    <value>Windows only allows reading the processor temperature with administrator rights. After the restart, the app loads its sensor driver HAWK.</value>
+  </data>
+  <data name="SensorAccessRestart" xml:space="preserve">
+    <value>Restart as administrator</value>
+  </data>
+  <data name="SensorDriverMissingNote" xml:space="preserve">
+    <value>The processor temperature is missing although the app runs as administrator. Windows may be blocking the sensor driver.</value>
   </data>
 </root>

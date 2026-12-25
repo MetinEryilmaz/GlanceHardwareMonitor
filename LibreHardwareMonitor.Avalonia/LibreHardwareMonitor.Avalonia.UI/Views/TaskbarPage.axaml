@@ -6,6 +6,7 @@
              xmlns:controls="using:LibreHardwareMonitor.Avalonia.UI.Controls"
              xmlns:views="using:LibreHardwareMonitor.Avalonia.UI.Views"
              xmlns:vm="using:LibreHardwareMonitor.Avalonia.Mvvm.ViewModels"
+             x:Name="Page"
              x:DataType="vm:TaskbarViewModel">
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="28,24,28,28" Spacing="16">
@@ -29,7 +30,7 @@
                             <LayoutTransformControl.LayoutTransform>
                                 <ScaleTransform ScaleX="{Binding Preview.Scale}" ScaleY="{Binding Preview.Scale}"/>
                             </LayoutTransformControl.LayoutTransform>
-                            <views:TaskbarGrid DataContext="{Binding Preview}"/>
+                            <views:TaskbarGrid DataContext="{Binding Preview}" ColumnSpacing="{Binding #Page.((vm:TaskbarViewModel)DataContext).Spacing}"/>
                         </LayoutTransformControl>
                     </Viewbox>
                 </LayoutTransformControl>
@@ -53,6 +54,14 @@
                             <Slider Minimum="0" Maximum="{Binding MaximumOffset}" TickFrequency="5" SmallChange="5" LargeChange="50" IsSnapToTickEnabled="True"
                                     Value="{Binding Offset}" AutomationProperties.Name="{DynamicResource TaskbarOffset}"/>
                             <TextBlock Classes="body small muted" Text="{DynamicResource TaskbarOffsetNote}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <StackPanel Spacing="4">
+                            <DockPanel>
+                                <TextBlock Classes="body strong" DockPanel.Dock="Right" Text="{Binding SpacingText}"/>
+                                <TextBlock Classes="body" Text="{DynamicResource TaskbarSpacing}"/>
+                            </DockPanel>
+                            <Slider Minimum="{Binding MinimumSpacing}" Maximum="{Binding MaximumSpacing}" TickFrequency="2" SmallChange="2" LargeChange="10" IsSnapToTickEnabled="True"
+                                    Value="{Binding Spacing}" AutomationProperties.Name="{DynamicResource TaskbarSpacing}"/>
                         </StackPanel>
                         <StackPanel Spacing="4">
                             <DockPanel>

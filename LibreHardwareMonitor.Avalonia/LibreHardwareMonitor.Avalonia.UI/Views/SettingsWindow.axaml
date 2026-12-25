@@ -108,6 +108,16 @@
                                   ToolTip.Tip="{Binding StartAtLoginToolTip}"
                                   IsChecked="{Binding StartAtLogin}"/>
 
+                        <!-- Administrator rights -->
+                        <CheckBox Margin="24,0,0,0"
+                                  Content="{DynamicResource SettingsStartAsAdministrator}"
+                                  ContentTemplate="{StaticResource SettingsCheckText}"
+                                  IsVisible="{Binding IsAdministratorStartSupported}"
+                                  IsEnabled="{Binding StartAtLogin}"
+                                  ToolTip.ShowOnDisabled="True"
+                                  ToolTip.Tip="{DynamicResource SettingsStartAsAdministratorToolTip}"
+                                  IsChecked="{Binding StartAsAdministrator}"/>
+
                         <!-- Startup priority -->
                         <Grid Theme="{StaticResource SettingsFieldGridTheme}" ColumnDefinitions="3*,2*">
                             <TextBlock Theme="{StaticResource SettingsFieldLabelTheme}"
@@ -130,6 +140,13 @@
                                   ContentTemplate="{StaticResource SettingsCheckText}"
                                   ToolTip.Tip="{DynamicResource SettingsStartMinimizedToolTip}"
                                   IsChecked="{Binding StartMinimized}"/>
+
+                        <!-- System tray -->
+                        <CheckBox Content="{DynamicResource SettingsKeepInTray}"
+                                  ContentTemplate="{StaticResource SettingsCheckText}"
+                                  IsVisible="{Binding IsTraySupported}"
+                                  ToolTip.Tip="{DynamicResource SettingsKeepInTrayToolTip}"
+                                  IsChecked="{Binding KeepInTray}"/>
                     </StackPanel>
                 </ScrollViewer>
 

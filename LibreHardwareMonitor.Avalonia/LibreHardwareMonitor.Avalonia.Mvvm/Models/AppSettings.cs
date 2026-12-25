@@ -141,9 +141,19 @@ public sealed record AppSettings
     public bool StartMinimized { get; init; }
 
     /// <summary>
+    /// Gets the preference for hiding the main window in the system tray instead of ending the application.
+    /// </summary>
+    public bool KeepInTray { get; init; } = true;
+
+    /// <summary>
     /// Gets the preference for launching the application at sign-in.
     /// </summary>
     public bool StartAtLogin { get; init; }
+
+    /// <summary>
+    /// Gets the preference for administrator rights at an automatic start. Windows only lets the application read the processor temperature with them.
+    /// </summary>
+    public bool StartAsAdministrator { get; init; }
 
     /// <summary>
     /// Gets the process priority requested for an automatic start at sign-in.

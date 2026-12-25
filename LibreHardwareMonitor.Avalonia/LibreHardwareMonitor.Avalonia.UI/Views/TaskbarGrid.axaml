@@ -34,7 +34,7 @@
         <ItemsControl ItemsSource="{Binding Pairs}">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
-                    <StackPanel Orientation="Horizontal" Spacing="12"/>
+                    <StackPanel Orientation="Horizontal" Spacing="{Binding #Root.ColumnSpacing}"/>
                 </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>

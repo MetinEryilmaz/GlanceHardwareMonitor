@@ -598,6 +598,20 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Gets or sets whether closing the main window hides it in the system tray.
+    /// </summary>
+    public bool KeepInTray
+    {
+        get => _draft.KeepInTray;
+        set => UpdateDraft(_draft with { KeepInTray = value });
+    }
+
+    /// <summary>
+    /// Gets whether the system tray can hold the application.
+    /// </summary>
+    public bool IsTraySupported => OperatingSystem.IsWindows();
+
+    /// <summary>
     /// Gets or sets the draft sign-in preference on supported desktops. Returns false when startup registration is unavailable.
     /// </summary>
     public bool StartAtLogin
@@ -606,10 +620,27 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
 
         set
         {
-            if (IsStartupSupported)
-                UpdateDraft(_draft with { StartAtLogin = value }, nameof(IsStartupPriorityEnabled));
+            if (!IsStartupSupported)
+                return;
+
+            UpdateDraft(_draft with { StartAtLogin = value }, nameof(IsStartupPriorityEnabled));
+            OnPropertyChanged(nameof(StartAsAdministrator));
         }
     }
+
+    /// <summary>
+    /// Gets or sets whether the automatic start has administrator rights.
+    /// </summary>
+    public bool StartAsAdministrator
+    {
+        get => StartAtLogin && _draft.StartAsAdministrator;
+        set => UpdateDraft(_draft with { StartAsAdministrator = value });
+    }
+
+    /// <summary>
+    /// Gets whether the system can start the application with administrator rights at sign-in.
+    /// </summary>
+    public bool IsAdministratorStartSupported => OperatingSystem.IsWindows();
 
     /// <summary>
     /// Gets whether the platform supports launching the application at sign-in.

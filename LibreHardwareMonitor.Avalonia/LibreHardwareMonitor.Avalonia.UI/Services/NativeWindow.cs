@@ -18,6 +18,7 @@ internal static class NativeWindow
 
     private const uint KeepPlaceAndFocus = 0x0001 | 0x0002 | 0x0010;
     private const uint PreviousInOrder = 3;
+    private const int MaximizeCommand = 3;
     private const int RestoreCommand = 9;
     private const uint ForegroundChanged = 0x0003;
 
@@ -57,6 +58,18 @@ internal static class NativeWindow
             ShowWindow(handle, RestoreCommand);
         else
             window.WindowState = WindowState.Normal;
+    }
+
+    /// <summary>
+    /// Fills the screen with a window again that was maximized before it was hidden.
+    /// </summary>
+    /// <param name="window">The open window.</param>
+    public static void Maximize(Window window)
+    {
+        if (TryGetHandle(window, out IntPtr handle))
+            ShowWindow(handle, MaximizeCommand);
+        else
+            window.WindowState = WindowState.Maximized;
     }
 
     /// <summary>

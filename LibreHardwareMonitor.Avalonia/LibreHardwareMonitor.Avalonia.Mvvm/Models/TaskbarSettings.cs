@@ -14,6 +14,16 @@ public sealed record TaskbarSettings : CardSettings
     /// </summary>
     public const int MaximumOffset = 1000;
 
+    /// <summary>
+    /// The smallest distance between two columns in pixels.
+    /// </summary>
+    public const int MinimumSpacing = 4;
+
+    /// <summary>
+    /// The largest distance between two columns in pixels.
+    /// </summary>
+    public const int MaximumSpacing = 80;
+
     // Two parts share a column, so the related ones follow each other.
     private static readonly CardItem[] OriginalItems =
     [
@@ -46,6 +56,9 @@ public sealed record TaskbarSettings : CardSettings
     /// <summary>Gets the distance from the left edge in pixels. It leaves room for the widgets button of Windows.</summary>
     public int Offset { get; init; }
 
+    /// <summary>Gets the distance between two columns in pixels at the original size.</summary>
+    public int Spacing { get; init; } = 12;
+
     /// <inheritdoc/>
     protected override IReadOnlyList<CardItem> DefaultItems => OriginalItems;
 
@@ -63,7 +76,8 @@ public sealed record TaskbarSettings : CardSettings
             // The taskbar has only one detail level.
             Detail = CardDetail.Standard,
             Items = settings.Items.Select(item => new CardItem(item.Part, item.Info)).ToArray(),
-            Offset = Math.Clamp(Offset, 0, MaximumOffset)
+            Offset = Math.Clamp(Offset, 0, MaximumOffset),
+            Spacing = Math.Clamp(Spacing, MinimumSpacing, MaximumSpacing)
         };
     }
 }

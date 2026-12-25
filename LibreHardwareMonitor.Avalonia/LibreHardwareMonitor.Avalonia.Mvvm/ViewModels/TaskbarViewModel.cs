@@ -75,6 +75,26 @@ public sealed class TaskbarViewModel : CardSurfaceViewModel
     /// <summary>Gets the written distance from the left edge.</summary>
     public string OffsetText => $"{Settings.Offset} px";
 
+    /// <summary>Gets the smallest distance between two columns.</summary>
+    public double MinimumSpacing => TaskbarSettings.MinimumSpacing;
+
+    /// <summary>Gets the largest distance between two columns.</summary>
+    public double MaximumSpacing => TaskbarSettings.MaximumSpacing;
+
+    /// <summary>Gets or sets the distance between two columns in pixels.</summary>
+    public double Spacing
+    {
+        get { return Settings.Spacing; }
+        set
+        {
+            if ((int)value != Settings.Spacing)
+                Change((Settings with { Spacing = (int)value }).Normalize());
+        }
+    }
+
+    /// <summary>Gets the written distance between two columns.</summary>
+    public string SpacingText => $"{Settings.Spacing} px";
+
     /// <summary>Gets or sets whether the icons of the taskbar start at the left edge, where the display would cover them.</summary>
     public bool IsBlockedByIcons
     {
@@ -110,6 +130,8 @@ public sealed class TaskbarViewModel : CardSurfaceViewModel
         OnPropertyChanged(nameof(ToggleText));
         OnPropertyChanged(nameof(Offset));
         OnPropertyChanged(nameof(OffsetText));
+        OnPropertyChanged(nameof(Spacing));
+        OnPropertyChanged(nameof(SpacingText));
     }
 
     /// <inheritdoc/>

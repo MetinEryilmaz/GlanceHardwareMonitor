@@ -87,6 +87,21 @@ public sealed partial class App : AvaloniaApplication, ISettingsDialogService, I
     private WidgetWindow _widgetWindow;
 
     /// <summary>
+    /// The icon in the system tray. A null value indicates that the system has no reliable tray.
+    /// </summary>
+    private TrayMenu _trayMenu;
+
+    /// <summary>
+    /// Whether the main window was maximized when it was hidden in the system tray.
+    /// </summary>
+    private bool _wasMaximized;
+
+    /// <summary>
+    /// The lifetime that ends the application.
+    /// </summary>
+    private IClassicDesktopStyleApplicationLifetime _desktop;
+
+    /// <summary>
     /// The taskbar display. A null value indicates that it is hidden.
     /// </summary>
     private TaskbarWindow _taskbarWindow;
@@ -158,18 +173,26 @@ public sealed partial class App : AvaloniaApplication, ISettingsDialogService, I
 
             _viewModel = new MainWindowViewModel(_settings, this);
 
-            bool minimizeAfterOpening = _settings.StartMinimized && OperatingSystem.IsLinux();
+            _desktop = desktop;
+
+            bool startMinimized = _settings.StartMinimized && desktop.Args?.Contains(AdministratorCopy.OpenArgument) != true;
+            bool startInTray = startMinimized && KeepsRunningInTray;
+            bool minimizeAfterOpening = startMinimized && OperatingSystem.IsLinux();
 
             _mainWindow = new MainWindow(_viewModel)
             {
-                WindowState = _settings.StartMinimized && !minimizeAfterOpening ? WindowState.Minimized : WindowState.Normal,
-                ShowActivated = !_settings.StartMinimized
+                WindowState = startMinimized && !startInTray && !minimizeAfterOpening ? WindowState.Minimized : WindowState.Normal,
+                ShowActivated = !startMinimized || startInTray
             };
 
             if (minimizeAfterOpening)
                 _mainWindow.Opened += MinimizeOpenedWindow;
 
-            desktop.MainWindow = _mainWindow;
+            // The lifetime opens its main window at the start. In the tray it only learns about the window afterwards.
+            if (startInTray)
+                Dispatcher.UIThread.Post(() => desktop.MainWindow = _mainWindow);
+            else
+                desktop.MainWindow = _mainWindow;
 
             // The overlay and the widgets are windows as well and must not keep the application open.
             desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
@@ -215,35 +238,111 @@ public sealed partial class App : AvaloniaApplication, ISettingsDialogService, I
                 UpdateAppUsageActivity();
             };
 
+            _viewModel.AdministratorRequested += RestartAsAdministratorAsync;
+
+            _mainWindow.Closing += HideInsteadOfClosing;
             _mainWindow.PropertyChanged += (_, e) =>
             {
-                if (e.Property == Window.WindowStateProperty)
-                    UpdateAppUsageActivity();
+                if (e.Property == Window.WindowStateProperty || e.Property == Window.IsVisibleProperty)
+                    UpdateWindowActivity();
             };
+
+            if (TrayMenu.IsSupported)
+            {
+                _trayMenu = new TrayMenu(this, _mainWindow.Icon, _viewModel, ShowMainWindow, () => desktop.Shutdown())
+                {
+                    IsVisible = _settings.KeepInTray
+                };
+            }
 
             desktop.Exit += OnDesktopExit;
 
             _monitor.Start();
             _appUsageMonitor.Start();
             _gameMonitor.Start();
-            UpdateAppUsageActivity();
+            UpdateWindowActivity();
             UpdateOverlayShortcut();
             UpdateWidgets();
             UpdateTaskbar();
 
-            SingleInstance?.Listen(() => Dispatcher.UIThread.Post(ShowMainWindow));
+            ListenToOtherCopies();
         }
 
         base.OnFrameworkInitializationCompleted();
     }
 
     /// <summary>
-    /// Brings the main window to the front, even if it is minimized.
+    /// Gets whether the application goes on without its main window.
+    /// </summary>
+    private bool KeepsRunningInTray => _settings.KeepInTray && TrayMenu.IsSupported;
+
+    /// <summary>
+    /// Shows the main window whenever the user starts the application a second time.
+    /// </summary>
+    private void ListenToOtherCopies() => SingleInstance?.Listen(() => Dispatcher.UIThread.Post(ShowMainWindow));
+
+    /// <summary>
+    /// Hides the main window in the system tray, so that the overlay, the widgets and the taskbar display stay open.
+    /// </summary>
+    /// <param name="sender">The main window.</param>
+    /// <param name="e">The event data.</param>
+    private void HideInsteadOfClosing(object sender, WindowClosingEventArgs e)
+    {
+        // Windows and the exit command really close the window.
+        if (!KeepsRunningInTray || e.CloseReason != WindowCloseReason.WindowClosing)
+            return;
+
+        e.Cancel = true;
+
+        // An open settings dialog needs its owner.
+        if (_settingsViewModel != null)
+            return;
+
+        // The window opens again at the same place.
+        _wasMaximized = _mainWindow.WindowState == WindowState.Maximized;
+        _mainWindow.WindowStartupLocation = WindowStartupLocation.Manual;
+        _mainWindow.Hide();
+    }
+
+    /// <summary>
+    /// Replaces this copy by one with administrator rights. Goes on if the user declines.
+    /// </summary>
+    private async Task RestartAsAdministratorAsync()
+    {
+        // The new copy would only show this window as long as this one answers.
+        SingleInstance?.StopListening();
+
+        if (await Task.Run(AdministratorCopy.TryStart))
+            _desktop.Shutdown();
+        else
+            ListenToOtherCopies();
+    }
+
+    /// <summary>
+    /// Brings the main window to the front, even if it is hidden or minimized.
     /// </summary>
     private void ShowMainWindow()
     {
+        if (!_mainWindow.IsVisible)
+        {
+            _mainWindow.Show();
+
+            // A hidden window forgets that it was maximized.
+            if (_wasMaximized)
+                NativeWindow.Maximize(_mainWindow);
+        }
+
         NativeWindow.Restore(_mainWindow);
         _mainWindow.Activate();
+    }
+
+    /// <summary>
+    /// Lets the pages rest while nobody can see the main window.
+    /// </summary>
+    private void UpdateWindowActivity()
+    {
+        _viewModel.IsWindowShown = _mainWindow.IsVisible && _mainWindow.WindowState != WindowState.Minimized;
+        UpdateAppUsageActivity();
     }
 
     /// <summary>
@@ -251,7 +350,7 @@ public sealed partial class App : AvaloniaApplication, ISettingsDialogService, I
     /// </summary>
     private void UpdateAppUsageActivity()
     {
-        _appUsageMonitor.IsActive = (_mainWindow.WindowState != WindowState.Minimized && _viewModel.NeedsAppUsage) ||
+        _appUsageMonitor.IsActive = _viewModel.NeedsAppUsage ||
                                     _viewModel.Overlay.NeedsAppUsage ||
                                     _viewModel.Widgets.NeedsAppUsage;
     }
@@ -406,6 +505,7 @@ public sealed partial class App : AvaloniaApplication, ISettingsDialogService, I
                 _settings = _settings with
                 {
                     StartAtLogin = registration.IsEnabled,
+                    StartAsAdministrator = registration.IsEnabled ? registration.IsElevated : _settings.StartAsAdministrator,
                     StartupPriority = registration.Priority ?? _settings.StartupPriority
                 };
             }
@@ -438,16 +538,10 @@ public sealed partial class App : AvaloniaApplication, ISettingsDialogService, I
         bool monitorOptionsApplied = previousMonitorOptions != updatedMonitorOptions &&
                                      await _monitor.TryApplyOptionsAsync(updatedMonitorOptions);
 
-        // Use the current tree state, overlay and widget preferences in the settings being saved.
-        updatedSettings = updatedSettings with
-        {
-            ExpandedNodes = _settings.ExpandedNodes,
-            Overlay = _settings.Overlay,
-            Widgets = _settings.Widgets,
-            Taskbar = _settings.Taskbar
-        };
+        updatedSettings = WithCurrentState(updatedSettings);
 
-        bool startupEnabledChanged = updatedSettings.StartAtLogin != _settings.StartAtLogin;
+        bool startupEnabledChanged = updatedSettings.StartAtLogin != _settings.StartAtLogin ||
+                                     (updatedSettings.StartAtLogin && updatedSettings.StartAsAdministrator != _settings.StartAsAdministrator);
         bool startupPriorityChanged = updatedSettings.StartAtLogin && updatedSettings.StartupPriority != _settings.StartupPriority;
         bool settingsSaved = false;
 
@@ -456,10 +550,11 @@ public sealed partial class App : AvaloniaApplication, ISettingsDialogService, I
             _settingsStore.Save(updatedSettings);
             settingsSaved = true;
 
+            // Windows may ask the user for administrator rights. The overlay and the widgets go on meanwhile.
             if (startupEnabledChanged)
-                _startupService.SetEnabled(updatedSettings.StartAtLogin, updatedSettings.StartupPriority);
+                await Task.Run(() => _startupService.SetEnabled(updatedSettings.StartAtLogin, updatedSettings.StartupPriority, updatedSettings.StartAsAdministrator));
             else if (startupPriorityChanged)
-                _startupService.UpdatePriority(updatedSettings.StartupPriority);
+                await Task.Run(() => _startupService.UpdatePriority(updatedSettings.StartupPriority));
         }
         catch (Exception applyError) when (settingsSaved || monitorOptionsApplied)
         {
@@ -497,14 +592,31 @@ public sealed partial class App : AvaloniaApplication, ISettingsDialogService, I
             throw;
         }
 
-        _settings = updatedSettings;
-        _settingsSaveTimer.Stop();
-        _hasUnsavedSettings = false;
+        // The user can move the overlay and the widgets while Windows asks for administrator rights.
+        _settings = WithCurrentState(updatedSettings);
+        _hasUnsavedSettings = startupEnabledChanged || startupPriorityChanged;
+        SaveChangedSettings();
 
         ApplyLanguage(_settings.Language);
         ApplyAppearance(_settings);
         _viewModel.ApplySettings(_settings);
+
+        if (_trayMenu != null)
+            _trayMenu.IsVisible = _settings.KeepInTray;
     }
+
+    /// <summary>
+    /// Adds the current tree state, overlay, widget and taskbar display preferences, which the settings dialog does not edit.
+    /// </summary>
+    /// <param name="settings">The settings from the dialog.</param>
+    /// <returns>The complete settings.</returns>
+    private AppSettings WithCurrentState(AppSettings settings) => settings with
+    {
+        ExpandedNodes = _settings.ExpandedNodes,
+        Overlay = _settings.Overlay,
+        Widgets = _settings.Widgets,
+        Taskbar = _settings.Taskbar
+    };
 
     /// <summary>
     /// Sets the application culture when it changes.
@@ -524,6 +636,7 @@ public sealed partial class App : AvaloniaApplication, ISettingsDialogService, I
 
         _viewModel?.RefreshLocalization();
         _settingsViewModel?.RefreshLocalization();
+        _trayMenu?.RefreshLocalization();
     }
 
     /// <summary>

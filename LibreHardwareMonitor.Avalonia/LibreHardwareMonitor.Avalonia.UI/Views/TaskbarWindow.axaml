@@ -20,6 +20,6 @@
         IsHitTestVisible="False">
     <!-- Windows makes no window lower than about 39 pixels. -->
     <LayoutTransformControl x:Name="Body" HorizontalAlignment="Left" VerticalAlignment="Center">
-        <views:TaskbarGrid x:Name="Numbers" DataContext="{Binding Cards}"/>
+        <views:TaskbarGrid x:Name="Numbers" DataContext="{Binding Cards}" ColumnSpacing="{Binding #Body.((vm:TaskbarViewModel)DataContext).Spacing}"/>
     </LayoutTransformControl>
 </Window>

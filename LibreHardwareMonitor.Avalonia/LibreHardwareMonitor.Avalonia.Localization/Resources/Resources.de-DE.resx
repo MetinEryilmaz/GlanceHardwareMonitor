@@ -316,6 +316,15 @@
   <data name="SettingsStartAtLoginUnavailableToolTip" xml:space="preserve">
     <value>Der Autostart ist auf diesem System nicht verfügbar.</value>
   </data>
+  <data name="SettingsStartAsAdministrator" xml:space="preserve">
+    <value>Mit Administratorrechten</value>
+  </data>
+  <data name="SettingsStartAsAdministratorToolTip" xml:space="preserve">
+    <value>Zeigt die Prozessortemperatur direkt nach der Anmeldung, ohne Rückfrage von Windows. Windows fragt einmal beim Speichern. Ein Programm, das die Datei der App ersetzen kann, bekäme diese Rechte ebenfalls. Schalte die Option daher nur auf einem PC ein, dem du vertraust.</value>
+  </data>
+  <data name="SettingsStartAsAdministratorDenied" xml:space="preserve">
+    <value>Windows hat die Änderung nicht erlaubt. Sie braucht Administratorrechte deines eigenen Kontos.</value>
+  </data>
   <data name="SettingsStartupPriority" xml:space="preserve">
     <value>Autostart-Priorität</value>
   </data>
@@ -335,7 +344,7 @@
     <value>Minimiert starten</value>
   </data>
   <data name="SettingsStartMinimizedToolTip" xml:space="preserve">
-    <value>Öffnet das Hauptfenster im minimierten Zustand.</value>
+    <value>Öffnet das Hauptfenster im minimierten Zustand. Läuft die App im Infobereich weiter, startet sie dort ohne Fenster.</value>
   </data>
   <data name="SettingsAppearanceAndUnits" xml:space="preserve">
     <value>Darstellung und Einheiten</value>
@@ -1029,5 +1038,29 @@
   </data>
   <data name="AppsReleaseDeniedFormat" xml:space="preserve">
     <value>{0}: Windows erlaubt dieser App nicht, den Speicher freizugeben.</value>
+  </data>
+  <data name="TrayOpen" xml:space="preserve">
+    <value>Hardware-Monitor öffnen</value>
+  </data>
+  <data name="TrayExit" xml:space="preserve">
+    <value>Beenden</value>
+  </data>
+  <data name="SettingsKeepInTray" xml:space="preserve">
+    <value>Im Infobereich weiterlaufen</value>
+  </data>
+  <data name="SettingsKeepInTrayToolTip" xml:space="preserve">
+    <value>Beim Schließen wird das Fenster nur ausgeblendet. Overlay, Widgets und Taskleisten-Anzeige bleiben offen. Über das Symbol neben der Uhr öffnest du das Fenster oder beendest die App.</value>
+  </data>
+  <data name="TaskbarSpacing" xml:space="preserve">
+    <value>Abstand zwischen den Spalten</value>
+  </data>
+  <data name="SensorAccessNote" xml:space="preserve">
+    <value>Windows erlaubt das Lesen der Prozessortemperatur nur mit Administratorrechten. Nach dem Neustart lädt die App ihren Sensortreiber HAWK.</value>
+  </data>
+  <data name="SensorAccessRestart" xml:space="preserve">
+    <value>Als Administrator neu starten</value>
+  </data>
+  <data name="SensorDriverMissingNote" xml:space="preserve">
+    <value>Die Prozessortemperatur fehlt, obwohl die App als Administrator läuft. Möglicherweise blockiert Windows den Sensortreiber.</value>
   </data>
 </root>
