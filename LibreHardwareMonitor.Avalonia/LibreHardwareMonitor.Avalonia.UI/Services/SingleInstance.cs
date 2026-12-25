@@ -11,7 +11,7 @@ namespace LibreHardwareMonitor.Avalonia.UI.Services;
 /// </summary>
 public sealed class SingleInstance : IDisposable
 {
-    private const string Name = "LibreHardwareMonitor.Avalonia";
+    private const string Name = "GlanceHardwareMonitor";
     private const int AnyProcess = -1;
 
     // A copy that is closing needs some seconds to release the sensors.

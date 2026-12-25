@@ -66,7 +66,7 @@ internal sealed class TrayMenu
     /// </summary>
     public void RefreshLocalization()
     {
-        _icon.ToolTipText = LanguageResources.NavTitle;
+        _icon.ToolTipText = LanguageResources.ApplicationTitle;
         _open.Header = LanguageResources.TrayOpen;
         _exit.Header = LanguageResources.TrayExit;
 

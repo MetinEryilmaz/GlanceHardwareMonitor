@@ -24,17 +24,17 @@ internal sealed class AppStartupService : IAppStartupService
     /// <summary>
     /// The display name for the application in startup entries.
     /// </summary>
-    private const string ApplicationName = "LibreHardwareMonitor";
+    private const string ApplicationName = "Glance Hardware Monitor";
 
     /// <summary>
     /// The prefix for per-user Windows tasks created by the Avalonia application.
     /// </summary>
-    private const string WindowsTaskPrefix = "LibreHardwareMonitor Avalonia ";
+    private const string WindowsTaskPrefix = "GlanceHardwareMonitor ";
 
     /// <summary>
     /// The name of the desktop entry in the user's autostart directory.
     /// </summary>
-    private const string LinuxDesktopFileName = "librehardwaremonitor-avalonia.desktop";
+    private const string LinuxDesktopFileName = "glancehardwaremonitor.desktop";
 
     /// <inheritdoc/>
     public bool IsSupported => OperatingSystem.IsWindows() || OperatingSystem.IsLinux();

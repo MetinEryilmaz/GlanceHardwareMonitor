@@ -1,4 +1,4 @@
-﻿# LibreHardwareMonitor
+﻿# Glance Hardware Monitor
 [![GitHub license](https://img.shields.io/github/license/LibreHardwareMonitor/LibreHardwareMonitor?label=License)](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/blob/master/LICENSE)
 
 [![NuGet](https://img.shields.io/nuget/v/LibreHardwareMonitorLib?label=NuGet&logo=nuget&logoColor=white)](https://www.nuget.org/packages/LibreHardwareMonitorLib/)
@@ -8,7 +8,7 @@
 Libre Hardware Monitor is free software that can monitor the temperature sensors, fan speeds, voltages, load and clock speeds of your computer. 
 
 > [!NOTE]
-> This is a fork of [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) with a new interface for the Avalonia application:
+> Glance Hardware Monitor is a fork of [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) with a new interface for the Avalonia application:
 > a dashboard, memory use by app, themes, an overlay, desktop widgets and a small display on the Windows taskbar.
 > It is not made or supported by the LibreHardwareMonitor team.
 
@@ -28,7 +28,7 @@ You can read information from devices such as:
 - Network cards
 
 ## Where can I download it?
-**This fork:** download `LibreHardwareMonitor.exe` for 64-bit Windows [here](https://github.com/MetinEryilmaz/LibreHardwareMonitor/releases).
+**Glance Hardware Monitor:** download `GlanceHardwareMonitor.exe` for 64-bit Windows [here](https://github.com/MetinEryilmaz/GlanceHardwareMonitor/releases).
 It is a test version. It needs no installation; put it in its own folder, because it saves its settings next to itself.
 
 **The original:** download the latest release of LibreHardwareMonitor [here](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases).
