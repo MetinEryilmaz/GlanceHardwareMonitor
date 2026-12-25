@@ -1,0 +1,89 @@
+﻿<!-- SPDX-License-Identifier: MPL-2.0 -->
+
+<UserControl x:Class="LibreHardwareMonitor.Avalonia.UI.Views.TaskbarGrid"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:LibreHardwareMonitor.Avalonia.UI.Controls"
+             xmlns:converters="using:LibreHardwareMonitor.Avalonia.UI.Converters"
+             xmlns:vm="using:LibreHardwareMonitor.Avalonia.Mvvm.ViewModels"
+             x:Name="Root"
+             x:DataType="vm:PartCardsViewModel"
+             Foreground="#F1F3F5">
+    <UserControl.Resources>
+        <converters:HexBrushConverter x:Key="HexBrush"/>
+        <converters:HardwarePartIconConverter x:Key="PartIcon"/>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <StyleInclude Source="avares://LibreHardwareMonitor.Avalonia.UI/Styles/PartCardStyles.axaml"/>
+        <Style Selector="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontStretch" Value="SemiCondensed"/>
+            <Setter Property="LineHeight" Value="17"/>
+        </Style>
+        <!-- The arrows come from another font, which moves their line down. -->
+        <Style Selector="TextBlock.arrow">
+            <Setter Property="RenderTransform" Value="translateY(-2px)"/>
+        </Style>
+        <Style Selector="Border.dark">
+            <Setter Property="Background" Value="#1F2326"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Border Classes.dark="{Binding #Root.IsOnLightTaskbar}" CornerRadius="0,4,4,0" Padding="4,1,4,0">
+        <ItemsControl ItemsSource="{Binding Pairs}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="12"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PartCardPair">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <StackPanel IsVisible="{Binding HasLabels}">
+                            <Panel Height="17" IsVisible="{Binding Upper, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <Panel IsVisible="{Binding HasUpperLabel}">
+                                    <Viewbox Width="15" Height="15" Margin="0,0,0,2" HorizontalAlignment="Left" IsVisible="{Binding #Root.((vm:PartCardsViewModel)DataContext).HasIcons}">
+                                        <Path Classes="icon" Data="{Binding Upper.Part, Converter={StaticResource PartIcon}, FallbackValue={x:Null}}" Stroke="{Binding Upper.Color, Converter={StaticResource HexBrush}, FallbackValue={x:Null}}"/>
+                                    </Viewbox>
+                                    <TextBlock Classes="number" Foreground="{Binding Upper.Color, Converter={StaticResource HexBrush}, FallbackValue={x:Null}}" Text="{Binding Upper.Content.ShortLabel, FallbackValue={x:Null}}"
+                                               IsVisible="{Binding !#Root.((vm:PartCardsViewModel)DataContext).HasIcons}"/>
+                                </Panel>
+                            </Panel>
+                            <Panel Height="17" IsVisible="{Binding Lower, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <Panel IsVisible="{Binding HasLowerLabel}">
+                                    <Viewbox Width="15" Height="15" Margin="0,0,0,2" HorizontalAlignment="Left" IsVisible="{Binding #Root.((vm:PartCardsViewModel)DataContext).HasIcons}">
+                                        <Path Classes="icon" Data="{Binding Lower.Part, Converter={StaticResource PartIcon}, FallbackValue={x:Null}}" Stroke="{Binding Lower.Color, Converter={StaticResource HexBrush}, FallbackValue={x:Null}}"/>
+                                    </Viewbox>
+                                    <TextBlock Classes="number" Foreground="{Binding Lower.Color, Converter={StaticResource HexBrush}, FallbackValue={x:Null}}" Text="{Binding Lower.Content.ShortLabel, FallbackValue={x:Null}}"
+                                               IsVisible="{Binding !#Root.((vm:PartCardsViewModel)DataContext).HasIcons}"/>
+                                </Panel>
+                            </Panel>
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding Columns}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="5"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:TaskbarColumn">
+                                    <controls:SteadyWidth>
+                                        <StackPanel>
+                                            <TextBlock Height="17" TextAlignment="Right" IsVisible="{Binding Upper, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                       Classes.arrow="{Binding Upper.HasArrow, FallbackValue=False}" Text="{Binding Upper.Text, FallbackValue={x:Null}}"
+                                                       Foreground="{Binding Upper.Color, Converter={StaticResource HexBrush}, FallbackValue={x:Null}}"/>
+                                            <TextBlock Height="17" TextAlignment="Right" IsVisible="{Binding Lower, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                       Classes.arrow="{Binding Lower.HasArrow, FallbackValue=False}" Text="{Binding Lower.Text, FallbackValue={x:Null}}"
+                                                       Foreground="{Binding Lower.Color, Converter={StaticResource HexBrush}, FallbackValue={x:Null}}"/>
+                                        </StackPanel>
+                                    </controls:SteadyWidth>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Border>
+</UserControl>

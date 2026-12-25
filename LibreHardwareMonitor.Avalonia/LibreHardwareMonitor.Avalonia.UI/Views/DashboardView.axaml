@@ -1,0 +1,129 @@
+﻿<!-- SPDX-License-Identifier: MPL-2.0 -->
+
+<UserControl x:Class="LibreHardwareMonitor.Avalonia.UI.Views.DashboardView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:LibreHardwareMonitor.Avalonia.UI.Controls"
+             xmlns:data="using:BlackSharp.UI.Avalonia.Data"
+             xmlns:global="using:LibreHardwareMonitor.Avalonia.UI.Application"
+             xmlns:views="using:LibreHardwareMonitor.Avalonia.UI.Views"
+             xmlns:vm="using:LibreHardwareMonitor.Avalonia.Mvvm.ViewModels"
+             x:DataType="vm:MainWindowViewModel">
+    <UserControl.Styles>
+        <Style Selector="controls|Sparkline">
+            <Setter Property="Stroke" Value="{DynamicResource TemperatureCoolBrush}"/>
+        </Style>
+        <Style Selector="controls|Sparkline.warm">
+            <Setter Property="Stroke" Value="{DynamicResource TemperatureWarmBrush}"/>
+        </Style>
+        <Style Selector="controls|Sparkline.hot">
+            <Setter Property="Stroke" Value="{DynamicResource TemperatureHotBrush}"/>
+        </Style>
+        <Style Selector="TextBlock.degrees">
+            <Setter Property="Foreground" Value="{DynamicResource TemperatureCoolBrush}"/>
+            <Setter Property="MinWidth" Value="{data:ScaleFontBinding Path=GlobalFontSize, Factor=3.2, Source={x:Static global:Global.FontManager}}"/>
+        </Style>
+        <Style Selector="TextBlock.degrees.warm">
+            <Setter Property="Foreground" Value="{DynamicResource TemperatureWarmBrush}"/>
+        </Style>
+        <Style Selector="TextBlock.degrees.hot">
+            <Setter Property="Foreground" Value="{DynamicResource TemperatureHotBrush}"/>
+        </Style>
+        <Style Selector="TextBlock.degrees.missing">
+            <Setter Property="Foreground" Value="{DynamicResource AppMutedTextBrush}"/>
+        </Style>
+        <Style Selector="TextBlock.part">
+            <Setter Property="Width" Value="{data:ScaleFontBinding Path=GlobalFontSize, Factor=9, Source={x:Static global:Global.FontManager}}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="28,24,28,28" Spacing="16">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                    <Button Classes="outline" Command="{Binding ResetMinMaxCommand}" Content="{DynamicResource DashboardResetMinMax}"/>
+                    <Button Classes="primary" Command="{Binding Overlay.ToggleCommand}" Content="{Binding Overlay.ToggleText}"/>
+                </StackPanel>
+                <TextBlock Classes="body page" Text="{DynamicResource NavDashboard}"/>
+            </DockPanel>
+
+            <controls:TwoColumnPanel>
+                <views:HeroCard DataContext="{Binding Dashboard.Processor}" IsVisible="{Binding IsAvailable}" Accent="{DynamicResource PartProcessorBrush}"/>
+                <views:HeroCard DataContext="{Binding Dashboard.Graphics}" IsVisible="{Binding IsAvailable}" Accent="{DynamicResource PartGraphicsBrush}"/>
+            </controls:TwoColumnPanel>
+
+            <controls:TwoColumnPanel SideWidth="280" StackBelow="820">
+                <views:AppUsageCard DataContext="{Binding DashboardApps}"/>
+
+                <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="16" VerticalAlignment="Top">
+                    <Border Classes="card">
+                        <StackPanel Spacing="12">
+                            <TextBlock Classes="body title" Text="{DynamicResource CardTemperatures}"/>
+                            <ItemsControl ItemsSource="{Binding Dashboard.Temperatures}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Spacing="5"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:TemperatureRowViewModel">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Background="Transparent" ToolTip.Tip="{Binding Device}">
+                                            <TextBlock Classes="body muted part" Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                            <controls:Sparkline Grid.Column="1" Height="18" Classes.warm="{Binding IsWarm}" Classes.hot="{Binding IsHot}" Values="{Binding History}"/>
+                                            <TextBlock Grid.Column="2" Classes="body strong right degrees" Classes.warm="{Binding IsWarm}" Classes.hot="{Binding IsHot}"
+                                                       Classes.missing="{Binding IsMissing}" Text="{Binding Value}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Classes="body small muted" IsVisible="{Binding Dashboard.HasMissingTemperatures}" Text="{DynamicResource TemperaturesMissingNote}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="1" Classes="card">
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="body title" Text="{DynamicResource CardDrives}"/>
+                            <ItemsControl ItemsSource="{Binding Dashboard.Drives}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Spacing="8"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:DriveRowViewModel">
+                                        <StackPanel Spacing="8" Background="Transparent" ToolTip.Tip="{Binding Details}">
+                                            <DockPanel>
+                                                <TextBlock Classes="body muted" DockPanel.Dock="Right" Text="{Binding Text}"/>
+                                                <TextBlock Classes="body" Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                            </DockPanel>
+                                            <ProgressBar Classes="fill" Value="{Binding Fill}" AutomationProperties.Name="{Binding Name}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="2" Classes="card">
+                        <StackPanel Spacing="12">
+                            <DockPanel>
+                                <TextBlock Classes="body small muted" DockPanel.Dock="Right" Text="{Binding Dashboard.NetworkDevice}"/>
+                                <TextBlock Classes="body title" Margin="0,0,12,0" Text="{DynamicResource CardNetwork}"/>
+                            </DockPanel>
+                            <StackPanel Spacing="3">
+                                <DockPanel>
+                                    <TextBlock Classes="body medium" DockPanel.Dock="Right" Text="{Binding Dashboard.Download}"/>
+                                    <TextBlock Classes="body muted" Text="{DynamicResource NetworkDownload}"/>
+                                </DockPanel>
+                                <DockPanel>
+                                    <TextBlock Classes="body medium" DockPanel.Dock="Right" Text="{Binding Dashboard.Upload}"/>
+                                    <TextBlock Classes="body muted" Text="{DynamicResource NetworkUpload}"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </controls:TwoColumnPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

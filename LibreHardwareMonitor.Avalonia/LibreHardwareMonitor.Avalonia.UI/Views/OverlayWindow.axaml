@@ -1,0 +1,27 @@
+﻿<!-- SPDX-License-Identifier: MPL-2.0 -->
+
+<Window x:Class="LibreHardwareMonitor.Avalonia.UI.Views.OverlayWindow"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:LibreHardwareMonitor.Avalonia.UI.Views"
+        xmlns:vm="using:LibreHardwareMonitor.Avalonia.Mvvm.ViewModels"
+        x:DataType="vm:OverlayViewModel"
+        Title="{DynamicResource NavOverlay}"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent"
+        WindowDecorations="None"
+        CanResize="False"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        SizeToContent="WidthAndHeight"
+        Topmost="True"
+        WindowStartupLocation="Manual"
+        Focusable="False"
+        IsHitTestVisible="False">
+    <LayoutTransformControl x:Name="Body">
+        <LayoutTransformControl.LayoutTransform>
+            <ScaleTransform ScaleX="{Binding Cards.Scale}" ScaleY="{Binding Cards.Scale}"/>
+        </LayoutTransformControl.LayoutTransform>
+        <views:OverlayStrip DataContext="{Binding Cards}"/>
+    </LayoutTransformControl>
+</Window>

@@ -23,6 +23,11 @@ public sealed class MainWindowViewModel : ObservableObject
     private readonly SensorTreeReconciler _tree;
 
     /// <summary>
+    /// The readings of the last minute for the overlay, the widgets and the taskbar display.
+    /// </summary>
+    private readonly PartReadings _readings = new();
+
+    /// <summary>
     /// The service that opens the settings dialog.
     /// </summary>
     private readonly ISettingsDialogService _settingsDialogService;
@@ -38,6 +43,9 @@ public sealed class MainWindowViewModel : ObservableObject
     private string _monitoringError;
 
     private string _status = LanguageResources.StatusSearching;
+
+    private AppPage _page;
+    private AppUsageSnapshot _latestUsage;
 
     private bool _showValueColumn;
     private bool _showMinColumn;
@@ -59,8 +67,107 @@ public sealed class MainWindowViewModel : ObservableObject
         _tree = new SensorTreeReconciler(settings.ExpandedNodes);
         _tree.ExpansionChanged += (identifier, isExpanded) => ExpansionChanged?.Invoke(identifier, isExpanded);
 
+        NavigateCommand = new RelayCommand<AppPage>(page => Page = page);
+        ResetMinMaxCommand = new RelayCommand(() => MinMaxResetRequested?.Invoke());
+
+        Overlay = new OverlayViewModel(settings.Overlay, _readings);
+        Widgets = new WidgetsViewModel(settings.Widgets, _readings);
+        Taskbar = new TaskbarViewModel(settings.Taskbar, _readings);
+
         ApplySettings(settings);
     }
+
+    /// <summary>
+    /// Occurs when the minimum and maximum readings should start over.
+    /// </summary>
+    public event Action MinMaxResetRequested;
+
+    /// <summary>
+    /// Gets the cards of the dashboard.
+    /// </summary>
+    public DashboardViewModel Dashboard { get; } = new();
+
+    /// <summary>
+    /// Gets the overlay and its settings.
+    /// </summary>
+    public OverlayViewModel Overlay { get; }
+
+    /// <summary>
+    /// Gets the widgets and their settings.
+    /// </summary>
+    public WidgetsViewModel Widgets { get; }
+
+    /// <summary>
+    /// Gets the taskbar display and its settings.
+    /// </summary>
+    public TaskbarViewModel Taskbar { get; }
+
+    /// <summary>
+    /// Gets the largest app groups for the dashboard.
+    /// </summary>
+    public AppUsageViewModel DashboardApps { get; } = new(7);
+
+    /// <summary>
+    /// Gets the complete app breakdown.
+    /// </summary>
+    public AppUsageViewModel AllApps { get; } = new();
+
+    /// <summary>
+    /// Gets the command that opens a page.
+    /// </summary>
+    public IRelayCommand<AppPage> NavigateCommand { get; }
+
+    /// <summary>
+    /// Gets the command that restarts the minimum and maximum readings.
+    /// </summary>
+    public IRelayCommand ResetMinMaxCommand { get; }
+
+    /// <summary>
+    /// Gets the open page.
+    /// </summary>
+    public AppPage Page
+    {
+        get { return _page; }
+        private set
+        {
+            if (!SetProperty(ref _page, value))
+                return;
+
+            // Pages rest while they are hidden, so the new page first catches up.
+            UpdatePage();
+
+            OnPropertyChanged(nameof(IsDashboardPage));
+            OnPropertyChanged(nameof(IsAppsPage));
+            OnPropertyChanged(nameof(IsSensorsPage));
+            OnPropertyChanged(nameof(IsOverlayPage));
+            OnPropertyChanged(nameof(IsWidgetsPage));
+            OnPropertyChanged(nameof(IsTaskbarPage));
+        }
+    }
+
+    /// <summary>Gets whether the dashboard is open.</summary>
+    public bool IsDashboardPage => Page == AppPage.Dashboard;
+
+    /// <summary>Gets whether the app breakdown is open.</summary>
+    public bool IsAppsPage => Page == AppPage.Apps;
+
+    /// <summary>Gets whether the sensor tree is open.</summary>
+    public bool IsSensorsPage => Page == AppPage.Sensors;
+
+    /// <summary>Gets whether the settings of the overlay are open.</summary>
+    public bool IsOverlayPage => Page == AppPage.Overlay;
+
+    /// <summary>Gets whether the widgets page is open.</summary>
+    public bool IsWidgetsPage => Page == AppPage.Widgets;
+
+    /// <summary>Gets whether the page of the taskbar display is open.</summary>
+    public bool IsTaskbarPage => Page == AppPage.Taskbar;
+
+    /// <summary>Gets whether the open page shows the running apps.</summary>
+    public bool NeedsAppUsage => IsDashboardPage || IsAppsPage;
+
+    /// <summary>Gets whether monitoring stopped with an error.</summary>
+    public bool HasError => _monitoringError != null;
 
     /// <summary>
     /// Occurs when a tracked node changes its expansion state.
@@ -134,6 +241,11 @@ public sealed class MainWindowViewModel : ObservableObject
         ShowMinColumn = settings.ShowMinColumn;
         ShowMaxColumn = settings.ShowMaxColumn;
 
+        Dashboard.TemperatureUnit = settings.TemperatureUnit;
+
+        _readings.TemperatureUnit = settings.TemperatureUnit;
+        UpdateCards();
+
         if (_tree.TemperatureUnit != settings.TemperatureUnit)
         {
             _tree.TemperatureUnit = settings.TemperatureUnit;
@@ -162,8 +274,65 @@ public sealed class MainWindowViewModel : ObservableObject
         _latestSnapshot = snapshot;
         _monitoringError = null;
 
-        _tree.Reconcile(Hardware, snapshot.Roots);
+        // The graphs need every reading. The tree has hundreds of rows and only updates while it is open.
+        Dashboard.Apply(snapshot);
+
+        _readings.Add(Dashboard.Readings);
+        UpdateCards();
+
+        if (IsSensorsPage)
+            _tree.Reconcile(Hardware, snapshot.Roots);
+
         UpdateStatus();
+    }
+
+    /// <summary>
+    /// Shows a new reading of the running apps.
+    /// </summary>
+    /// <param name="snapshot">The reading.</param>
+    public void Apply(AppUsageSnapshot snapshot)
+    {
+        _latestUsage = snapshot;
+        Dashboard.SetProcessorClock(snapshot.ProcessorClock);
+        _readings.Add(snapshot);
+        UpdateCards();
+
+        if (IsDashboardPage)
+            DashboardApps.Apply(snapshot);
+        else if (IsAppsPage)
+            AllApps.Apply(snapshot);
+    }
+
+    /// <summary>
+    /// Shows a new reading of the running game.
+    /// </summary>
+    /// <param name="snapshot">The reading.</param>
+    public void Apply(GameSnapshot snapshot) => Overlay.Apply(snapshot);
+
+    /// <summary>
+    /// Shows the current readings in the overlay, the widgets and the taskbar display.
+    /// </summary>
+    private void UpdateCards()
+    {
+        Overlay.Update();
+        Widgets.Update();
+        Taskbar.Update();
+    }
+
+    /// <summary>
+    /// Shows the latest readings on the page that was just opened.
+    /// </summary>
+    private void UpdatePage()
+    {
+        Overlay.IsPageOpen = IsOverlayPage;
+        Widgets.IsPageOpen = IsWidgetsPage;
+        Taskbar.IsPageOpen = IsTaskbarPage;
+
+        if (IsSensorsPage && _latestSnapshot != null)
+            _tree.Reconcile(Hardware, _latestSnapshot.Roots);
+
+        if (_latestUsage != null)
+            Apply(_latestUsage);
     }
 
     /// <summary>
@@ -177,6 +346,13 @@ public sealed class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(MinColumnHeader));
         OnPropertyChanged(nameof(MaxColumnHeader));
 
+        Dashboard.Refresh();
+        DashboardApps.Refresh();
+        AllApps.Refresh();
+        Overlay.Refresh();
+        Widgets.Refresh();
+        Taskbar.Refresh();
+
         if (_latestSnapshot != null)
             _tree.Reconcile(Hardware, _latestSnapshot.Roots);
 
@@ -188,6 +364,8 @@ public sealed class MainWindowViewModel : ObservableObject
     /// </summary>
     private void UpdateStatus()
     {
+        OnPropertyChanged(nameof(HasError));
+
         if (_monitoringError != null)
         {
             Status = string.Format(CultureInfo.CurrentCulture, LanguageResources.StatusMonitoringUnavailableFormat, _monitoringError);

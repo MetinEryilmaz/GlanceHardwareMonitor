@@ -244,6 +244,9 @@ public sealed class AppSettingsStore
             SmartUpdateCycleCount = GetSupportedValue(settings.SmartUpdateCycleCount, AppSettingsChoices.SmartUpdateCycles, defaults.SmartUpdateCycleCount),
 
             HardwareDriver = OperatingSystem.IsWindows() ? settings.HardwareDriver : defaults.HardwareDriver,
+            Overlay = (OverlaySettings)(settings.Overlay ?? defaults.Overlay).Normalize(),
+            Widgets = (WidgetSettings)(settings.Widgets ?? defaults.Widgets).Normalize(),
+            Taskbar = (TaskbarSettings)(settings.Taskbar ?? defaults.Taskbar).Normalize(),
             ExpandedNodes = settings.ExpandedNodes ?? defaults.ExpandedNodes
         };
     }

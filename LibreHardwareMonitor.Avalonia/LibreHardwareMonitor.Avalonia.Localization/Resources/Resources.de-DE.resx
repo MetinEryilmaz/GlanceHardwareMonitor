@@ -526,4 +526,481 @@
   <data name="SettingsGpuToolTip" xml:space="preserve">
     <value>Überwacht Auslastung, Temperaturen und weitere Messwerte unterstützter Grafikadapter.</value>
   </data>
+  <data name="NavTitle" xml:space="preserve">
+    <value>Hardware-Monitor</value>
+  </data>
+  <data name="NavDashboard" xml:space="preserve">
+    <value>Übersicht</value>
+  </data>
+  <data name="NavApps" xml:space="preserve">
+    <value>Apps</value>
+  </data>
+  <data name="NavAllSensors" xml:space="preserve">
+    <value>Alle Sensoren</value>
+  </data>
+  <data name="NavSettings" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="DashboardResetMinMax" xml:space="preserve">
+    <value>Min. und Max. zurücksetzen</value>
+  </data>
+  <data name="CardProcessor" xml:space="preserve">
+    <value>Prozessor</value>
+  </data>
+  <data name="CardGraphics" xml:space="preserve">
+    <value>Grafik</value>
+  </data>
+  <data name="CardTemperatures" xml:space="preserve">
+    <value>Temperaturen</value>
+  </data>
+  <data name="CardDrives" xml:space="preserve">
+    <value>Laufwerke</value>
+  </data>
+  <data name="CardNetwork" xml:space="preserve">
+    <value>Netzwerk</value>
+  </data>
+  <data name="CardApps" xml:space="preserve">
+    <value>Was deinen PC beansprucht</value>
+  </data>
+  <data name="MetricLoad" xml:space="preserve">
+    <value>Auslastung</value>
+  </data>
+  <data name="MetricClock" xml:space="preserve">
+    <value>Takt</value>
+  </data>
+  <data name="MetricPower" xml:space="preserve">
+    <value>Leistung</value>
+  </data>
+  <data name="MetricVoltage" xml:space="preserve">
+    <value>Spannung</value>
+  </data>
+  <data name="MetricBusiestCore" xml:space="preserve">
+    <value>Aktivster Kern</value>
+  </data>
+  <data name="MetricFan" xml:space="preserve">
+    <value>Lüfter</value>
+  </data>
+  <data name="MetricHotSpot" xml:space="preserve">
+    <value>Hotspot</value>
+  </data>
+  <data name="MetricMemory" xml:space="preserve">
+    <value>Speicher</value>
+  </data>
+  <data name="GraphLastMinute" xml:space="preserve">
+    <value>Letzte Minute</value>
+  </data>
+  <data name="GraphTemperatureFormat" xml:space="preserve">
+    <value>Temperatur, {0} bis {1}</value>
+  </data>
+  <data name="GraphLoadFormat" xml:space="preserve">
+    <value>Auslastung, {0:F0} bis {1:F0} %</value>
+  </data>
+  <data name="TemperatureNotAvailable" xml:space="preserve">
+    <value>Temperatur nicht verfügbar</value>
+  </data>
+  <data name="ReadingNeedsDriver" xml:space="preserve">
+    <value>Dieser Messwert benötigt Administratorrechte und einen Sensortreiber.</value>
+  </data>
+  <data name="TemperaturesMissingNote" xml:space="preserve">
+    <value>Ein Strich bedeutet, dass der Messwert Administratorrechte oder einen Sensortreiber benötigt.</value>
+  </data>
+  <data name="TemperatureMotherboard" xml:space="preserve">
+    <value>Mainboard</value>
+  </data>
+  <data name="TemperatureChipset" xml:space="preserve">
+    <value>Chipsatz</value>
+  </data>
+  <data name="TemperaturePowerStages" xml:space="preserve">
+    <value>Spannungswandler</value>
+  </data>
+  <data name="TemperatureVideoMemory" xml:space="preserve">
+    <value>VRAM</value>
+  </data>
+  <data name="DriveSystem" xml:space="preserve">
+    <value>Systemlaufwerk</value>
+  </data>
+  <data name="DriveHard" xml:space="preserve">
+    <value>Festplatte</value>
+  </data>
+  <data name="DriveSolidState" xml:space="preserve">
+    <value>SSD</value>
+  </data>
+  <data name="DriveFullFormat" xml:space="preserve">
+    <value>{0:F0} % voll</value>
+  </data>
+  <data name="DriveFreeFormat" xml:space="preserve">
+    <value>{0}, {1} frei von {2}</value>
+  </data>
+  <data name="NetworkDownload" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="NetworkUpload" xml:space="preserve">
+    <value>Upload</value>
+  </data>
+  <data name="AppsColumnApp" xml:space="preserve">
+    <value>App</value>
+  </data>
+  <data name="AppsColumnMemory" xml:space="preserve">
+    <value>Im RAM</value>
+  </data>
+  <data name="AppsColumnUnused" xml:space="preserve">
+    <value>Ungenutzt</value>
+  </data>
+  <data name="AppsColumnReserved" xml:space="preserve">
+    <value>Reserviert</value>
+  </data>
+  <data name="AppsColumnProcessor" xml:space="preserve">
+    <value>CPU</value>
+  </data>
+  <data name="AppsColumnGraphics" xml:space="preserve">
+    <value>GPU</value>
+  </data>
+  <data name="AppsColumnMemoryToolTip" xml:space="preserve">
+    <value>Arbeitsspeicher, der nur dieser App gehört.</value>
+  </data>
+  <data name="AppsColumnUnusedToolTip" xml:space="preserve">
+    <value>Arbeitsspeicher, den die App belegt, aber nicht nutzt. Nur sichtbar, wenn die App ihn meldet, zum Beispiel ein Unity-Editor mit dem Speicher-Plug-in.</value>
+  </data>
+  <data name="AppsColumnReservedToolTip" xml:space="preserve">
+    <value>Speicher, der der App zugesagt ist, aber nicht im RAM liegt.</value>
+  </data>
+  <data name="AppsColumnProcessorToolTip" xml:space="preserve">
+    <value>Anteil am gesamten Prozessor.</value>
+  </data>
+  <data name="AppsColumnGraphicsToolTip" xml:space="preserve">
+    <value>Anteil am aktivsten Teil der Grafikkarte.</value>
+  </data>
+  <data name="AppsMemoryFormat" xml:space="preserve">
+    <value>{0:F1} von {1:F1} GB RAM belegt</value>
+  </data>
+  <data name="AppsOther" xml:space="preserve">
+    <value>Andere Apps</value>
+  </data>
+  <data name="AppsShared" xml:space="preserve">
+    <value>Gemeinsame Dateien und Treiber</value>
+  </data>
+  <data name="AppsUnityEditorFormat" xml:space="preserve">
+    <value>Editor: {0}</value>
+  </data>
+  <data name="AppsUnityImportWorkers" xml:space="preserve">
+    <value>Import-Worker</value>
+  </data>
+  <data name="AppsUnityRelay" xml:space="preserve">
+    <value>KI-Relay</value>
+  </data>
+  <data name="AppsCountFormat" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="AppsStartedByFormat" xml:space="preserve">
+    <value>gestartet von {0}</value>
+  </data>
+  <data name="AppsProcessFormat" xml:space="preserve">
+    <value>{0}, Prozess {1}</value>
+  </data>
+  <data name="AppsUnavailable" xml:space="preserve">
+    <value>Die App-Übersicht ist nur unter Windows verfügbar.</value>
+  </data>
+  <data name="PercentFormat" xml:space="preserve">
+    <value>{0:F0} %</value>
+  </data>
+  <data name="NavOverlay" xml:space="preserve">
+    <value>Overlay</value>
+  </data>
+  <data name="PartStorage" xml:space="preserve">
+    <value>Laufwerk</value>
+  </data>
+  <data name="PartStorageShort" xml:space="preserve">
+    <value>DISK</value>
+  </data>
+  <data name="PartNetworkShort" xml:space="preserve">
+    <value>NETZ</value>
+  </data>
+  <data name="PartPowerShort" xml:space="preserve">
+    <value>WATT</value>
+  </data>
+  <data name="OverlayShow" xml:space="preserve">
+    <value>Overlay einblenden</value>
+  </data>
+  <data name="OverlayHide" xml:space="preserve">
+    <value>Overlay ausblenden</value>
+  </data>
+  <data name="OverlayReset" xml:space="preserve">
+    <value>Zurücksetzen</value>
+  </data>
+  <data name="OverlayPreview" xml:space="preserve">
+    <value>Vorschau</value>
+  </data>
+  <data name="OverlayPreviewGame" xml:space="preserve">
+    <value>Im Spiel</value>
+  </data>
+  <data name="OverlayPreviewDesktop" xml:space="preserve">
+    <value>Auf dem Desktop</value>
+  </data>
+  <data name="OverlayPreviewExample" xml:space="preserve">
+    <value>Die Vorschau zeigt deine aktuellen Messwerte. Die FPS sind ein Beispiel.</value>
+  </data>
+  <data name="OverlayWhen" xml:space="preserve">
+    <value>Wann anzeigen</value>
+  </data>
+  <data name="OverlayOpenWithGame" xml:space="preserve">
+    <value>Automatisch öffnen, wenn ein Spiel startet</value>
+  </data>
+  <data name="OverlayAnyTime" xml:space="preserve">
+    <value>Jederzeit ein- und ausblenden, mit oder ohne Spiel</value>
+  </data>
+  <data name="OverlayShortcutCtrlShift" xml:space="preserve">
+    <value>Strg + Umschalt + O</value>
+  </data>
+  <data name="OverlayShortcutCtrlAlt" xml:space="preserve">
+    <value>Strg + Alt + O</value>
+  </data>
+  <data name="OverlayShortcutOff" xml:space="preserve">
+    <value>Aus</value>
+  </data>
+  <data name="OverlayShortcutTaken" xml:space="preserve">
+    <value>Ein anderes Programm verwendet diese Tastenkombination bereits. Wähle die andere.</value>
+  </data>
+  <data name="OverlayLook" xml:space="preserve">
+    <value>Aussehen</value>
+  </data>
+  <data name="OverlayDetail" xml:space="preserve">
+    <value>Detailgrad</value>
+  </data>
+  <data name="OverlayDetailCompact" xml:space="preserve">
+    <value>Kompakt</value>
+  </data>
+  <data name="OverlayDetailStandard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="OverlayDetailDetailed" xml:space="preserve">
+    <value>Ausführlich</value>
+  </data>
+  <data name="OverlaySize" xml:space="preserve">
+    <value>Größe</value>
+  </data>
+  <data name="OverlayTransparency" xml:space="preserve">
+    <value>Transparenz</value>
+  </data>
+  <data name="OverlayNumbers" xml:space="preserve">
+    <value>Beschriftung und Zahlen</value>
+  </data>
+  <data name="OverlayLabels" xml:space="preserve">
+    <value>Teile beschriften mit</value>
+  </data>
+  <data name="OverlayLabelNames" xml:space="preserve">
+    <value>Namen</value>
+  </data>
+  <data name="OverlayLabelIcons" xml:space="preserve">
+    <value>Symbolen</value>
+  </data>
+  <data name="OverlayLabelDevices" xml:space="preserve">
+    <value>Geräten</value>
+  </data>
+  <data name="OverlayMemoryFormat" xml:space="preserve">
+    <value>RAM anzeigen als</value>
+  </data>
+  <data name="OverlayVideoMemoryFormat" xml:space="preserve">
+    <value>VRAM anzeigen als</value>
+  </data>
+  <data name="OverlayNoGame" xml:space="preserve">
+    <value>Kein Spiel</value>
+  </data>
+  <data name="OverlayNoReading" xml:space="preserve">
+    <value>Kein Messwert</value>
+  </data>
+  <data name="OverlayAverage" xml:space="preserve">
+    <value>Schnitt</value>
+  </data>
+  <data name="OverlayLowest" xml:space="preserve">
+    <value>Tiefste</value>
+  </data>
+  <data name="OverlayFrameTime" xml:space="preserve">
+    <value>Bild</value>
+  </data>
+  <data name="OverlayLoadFormat" xml:space="preserve">
+    <value>{0} Last</value>
+  </data>
+  <data name="OverlayFullFormat" xml:space="preserve">
+    <value>{0} voll</value>
+  </data>
+  <data name="OverlayFull" xml:space="preserve">
+    <value>Voll</value>
+  </data>
+  <data name="OverlayTemperature" xml:space="preserve">
+    <value>Temp</value>
+  </data>
+  <data name="OverlayRead" xml:space="preserve">
+    <value>Lesen</value>
+  </data>
+  <data name="OverlayWrite" xml:space="preserve">
+    <value>Schreiben</value>
+  </data>
+  <data name="OverlayBusy" xml:space="preserve">
+    <value>Aktiv</value>
+  </data>
+  <data name="OverlayUsed" xml:space="preserve">
+    <value>Belegt</value>
+  </data>
+  <data name="OverlayFree" xml:space="preserve">
+    <value>Frei</value>
+  </data>
+  <data name="OverlayTotal" xml:space="preserve">
+    <value>Gesamt</value>
+  </data>
+  <data name="OverlayUsedFormat" xml:space="preserve">
+    <value>{0} belegt</value>
+  </data>
+  <data name="OverlayUsedOfFormat" xml:space="preserve">
+    <value>{0} von {1}</value>
+  </data>
+  <data name="OverlayDown" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="OverlayUp" xml:space="preserve">
+    <value>Upload</value>
+  </data>
+  <data name="OverlayUploadFormat" xml:space="preserve">
+    <value>Upload {0}</value>
+  </data>
+  <data name="OverlayPeak" xml:space="preserve">
+    <value>Spitze</value>
+  </data>
+  <data name="OverlayGraphicsOnly" xml:space="preserve">
+    <value>Nur Grafik</value>
+  </data>
+  <data name="OverlayProcessorOnly" xml:space="preserve">
+    <value>Nur Prozessor</value>
+  </data>
+  <data name="OverlayPreviewLive" xml:space="preserve">
+    <value>Die Vorschau zeigt deine aktuellen Messwerte.</value>
+  </data>
+  <data name="NavWidgets" xml:space="preserve">
+    <value>Widgets</value>
+  </data>
+  <data name="WidgetsShow" xml:space="preserve">
+    <value>Widgets einblenden</value>
+  </data>
+  <data name="WidgetsHide" xml:space="preserve">
+    <value>Widgets ausblenden</value>
+  </data>
+  <data name="WidgetsPosition" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="WidgetsPositionNote" xml:space="preserve">
+    <value>Die Widgets liegen auf dem Desktop. Ziehe sie, um sie zu verschieben. Beim Start der App öffnen sie sich wieder.</value>
+  </data>
+  <data name="WidgetsKeepAbove" xml:space="preserve">
+    <value>Über anderen Fenstern halten</value>
+  </data>
+  <data name="OverlayWhere" xml:space="preserve">
+    <value>Wo anzeigen</value>
+  </data>
+  <data name="OverlayDisplay" xml:space="preserve">
+    <value>Bildschirm</value>
+  </data>
+  <data name="OverlayDisplayAutomatic" xml:space="preserve">
+    <value>Automatisch</value>
+  </data>
+  <data name="OverlayDisplayFormat" xml:space="preserve">
+    <value>{0}: {1} ({2} × {3})</value>
+  </data>
+  <data name="OverlayDisplayNote" xml:space="preserve">
+    <value>Automatisch nutzt den Bildschirm mit dem Spiel, ohne Spiel den Hauptbildschirm.</value>
+  </data>
+  <data name="OverlayHorizontal" xml:space="preserve">
+    <value>Von links nach rechts</value>
+  </data>
+  <data name="OverlayVertical" xml:space="preserve">
+    <value>Von oben nach unten</value>
+  </data>
+  <data name="OverlayLeft" xml:space="preserve">
+    <value>Links</value>
+  </data>
+  <data name="OverlayCenter" xml:space="preserve">
+    <value>Mitte</value>
+  </data>
+  <data name="OverlayRight" xml:space="preserve">
+    <value>Rechts</value>
+  </data>
+  <data name="OverlayTop" xml:space="preserve">
+    <value>Oben</value>
+  </data>
+  <data name="OverlayMiddle" xml:space="preserve">
+    <value>Mitte</value>
+  </data>
+  <data name="OverlayBottom" xml:space="preserve">
+    <value>Unten</value>
+  </data>
+  <data name="NavTaskbar" xml:space="preserve">
+    <value>Taskleistenanzeige</value>
+  </data>
+  <data name="TaskbarShow" xml:space="preserve">
+    <value>Taskleistenanzeige einblenden</value>
+  </data>
+  <data name="TaskbarHide" xml:space="preserve">
+    <value>Taskleistenanzeige ausblenden</value>
+  </data>
+  <data name="TaskbarMainDisplay" xml:space="preserve">
+    <value>Hauptbildschirm</value>
+  </data>
+  <data name="TaskbarNote" xml:space="preserve">
+    <value>Sie liegt am linken Ende der Taskleiste und zeigt deine aktuellen Messwerte. Vollbildprogramme verdecken sie. Beim Start der App öffnet sie sich wieder.</value>
+  </data>
+  <data name="TaskbarIconsNote" xml:space="preserve">
+    <value>Deine Taskleistensymbole beginnen am linken Rand und werden verdeckt. Windows 11 kann sie in den Taskleisteneinstellungen zentrieren.</value>
+  </data>
+  <data name="TaskbarOffset" xml:space="preserve">
+    <value>Abstand vom linken Rand</value>
+  </data>
+  <data name="TaskbarOffsetNote" xml:space="preserve">
+    <value>Schiebe sie nach rechts, wenn Windows dort seine Widgets-Schaltfläche anzeigt.</value>
+  </data>
+  <data name="ItemsTitle" xml:space="preserve">
+    <value>Einträge und Messwerte</value>
+  </data>
+  <data name="ItemsPaleNote" xml:space="preserve">
+    <value>Blasse Messwerte haben auf diesem PC gerade keinen Wert und werden weggelassen.</value>
+  </data>
+  <data name="ItemsOrderTaskbar" xml:space="preserve">
+    <value>Der erste Eintrag steht oben links, der zweite darunter, der dritte beginnt die nächste Spalte.</value>
+  </data>
+  <data name="ItemsOrderOverlay" xml:space="preserve">
+    <value>Die Karten stehen in dieser Reihenfolge von links nach rechts. Kompakt, Standard und Ausführlich merken sich jeweils eigene Messwerte.</value>
+  </data>
+  <data name="ItemsOrderWidgets" xml:space="preserve">
+    <value>Die Karten füllen in dieser Reihenfolge die Zeilen. Kompakt, Standard und Ausführlich merken sich jeweils eigene Messwerte.</value>
+  </data>
+  <data name="ItemsLabel" xml:space="preserve">
+    <value>Beschriftung</value>
+  </data>
+  <data name="ItemsTemperature" xml:space="preserve">
+    <value>Temperatur</value>
+  </data>
+  <data name="ItemsMoveUp" xml:space="preserve">
+    <value>Nach oben</value>
+  </data>
+  <data name="ItemsMoveDown" xml:space="preserve">
+    <value>Nach unten</value>
+  </data>
+  <data name="ItemsAverage" xml:space="preserve">
+    <value>Durchschnitt</value>
+  </data>
+  <data name="ItemsFrameTime" xml:space="preserve">
+    <value>Bildzeit</value>
+  </data>
+  <data name="ItemsAmount" xml:space="preserve">
+    <value>Menge</value>
+  </data>
+  <data name="ItemsPercent" xml:space="preserve">
+    <value>Prozent</value>
+  </data>
+  <data name="ItemsApps" xml:space="preserve">
+    <value>Größte Apps</value>
+  </data>
+  <data name="ItemsGraph" xml:space="preserve">
+    <value>Diagramm</value>
+  </data>
+  <data name="ItemsBar" xml:space="preserve">
+    <value>Balken</value>
+  </data>
 </root>

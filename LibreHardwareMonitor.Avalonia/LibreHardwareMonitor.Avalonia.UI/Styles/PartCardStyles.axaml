@@ -1,0 +1,43 @@
+﻿<!-- SPDX-License-Identifier: MPL-2.0 -->
+
+<!-- The common look of the cards in the overlay and the widgets. They lie on top of other programs, so their colours do not follow the theme. -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:LibreHardwareMonitor.Avalonia.UI.Controls">
+    <Style Selector="TextBlock">
+        <!-- The application sets a font and a size for all texts, so the cards cannot inherit theirs. -->
+        <Setter Property="FontFamily" Value="Bahnschrift, Segoe UI, Inter"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="FontFeatures" Value="+tnum"/>
+    </Style>
+    <Style Selector="TextBlock.number">
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="TextBlock.hot">
+        <Setter Property="Foreground" Value="#FFAA66"/>
+    </Style>
+    <Style Selector="Path.icon">
+        <Setter Property="StrokeThickness" Value="1.9"/>
+        <Setter Property="StrokeLineCap" Value="Round"/>
+        <Setter Property="StrokeJoin" Value="Round"/>
+        <Setter Property="Stretch" Value="None"/>
+        <Setter Property="Width" Value="24"/>
+        <Setter Property="Height" Value="24"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+    </Style>
+    <Style Selector="Path.line">
+        <Setter Property="Stroke" Value="#F1F3F5"/>
+    </Style>
+    <Style Selector="Path.line.hot">
+        <Setter Property="Stroke" Value="#FFAA66"/>
+    </Style>
+    <Style Selector="controls|LoadTemperatureGraph">
+        <Setter Property="TemperatureBrush" Value="#F1F3F5"/>
+    </Style>
+    <Style Selector="controls|LoadTemperatureGraph.hot">
+        <Setter Property="TemperatureBrush" Value="#FFAA66"/>
+    </Style>
+    <Style Selector="TextBlock.label">
+        <Setter Property="Foreground" Value="#B9C0C6"/>
+    </Style>
+</Styles>

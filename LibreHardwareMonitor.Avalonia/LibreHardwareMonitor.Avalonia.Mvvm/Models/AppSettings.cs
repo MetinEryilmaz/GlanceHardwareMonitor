@@ -18,7 +18,7 @@ public sealed record AppSettings
     /// <summary>
     /// Gets the application's theme preference.
     /// </summary>
-    public AppTheme Theme { get; init; }
+    public AppTheme Theme { get; init; } = AppTheme.Dark;
 
     /// <summary>
     /// Gets the configured font family name. An empty value represents an unset family.
@@ -149,6 +149,21 @@ public sealed record AppSettings
     /// Gets the process priority requested for an automatic start at sign-in.
     /// </summary>
     public StartupPriority StartupPriority { get; init; } = StartupPriority.Normal;
+
+    /// <summary>
+    /// Gets the preferences for the overlay.
+    /// </summary>
+    public OverlaySettings Overlay { get; init; } = new();
+
+    /// <summary>
+    /// Gets the preferences for the widgets.
+    /// </summary>
+    public WidgetSettings Widgets { get; init; } = new();
+
+    /// <summary>
+    /// Gets the preferences for the taskbar display.
+    /// </summary>
+    public TaskbarSettings Taskbar { get; init; } = new();
 
     /// <summary>
     /// Gets the stored expansion states by sensor tree node ID.

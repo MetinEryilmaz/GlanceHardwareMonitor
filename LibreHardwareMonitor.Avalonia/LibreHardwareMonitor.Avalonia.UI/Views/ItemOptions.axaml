@@ -1,0 +1,70 @@
+﻿<!-- SPDX-License-Identifier: MPL-2.0 -->
+
+<UserControl x:Class="LibreHardwareMonitor.Avalonia.UI.Views.ItemOptions"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="using:LibreHardwareMonitor.Avalonia.UI.Converters"
+             xmlns:vm="using:LibreHardwareMonitor.Avalonia.Mvvm.ViewModels"
+             x:DataType="vm:CardSurfaceViewModel">
+    <UserControl.Resources>
+        <converters:HexBrushConverter x:Key="HexBrush"/>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <!-- Pale names mark readings that this PC does not provide. -->
+        <Style Selector="ToggleButton.chip.unreadable">
+            <Setter Property="Opacity" Value="0.55"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Border Classes="card">
+        <StackPanel Spacing="12">
+            <TextBlock Classes="body title" Text="{DynamicResource ItemsTitle}"/>
+            <StackPanel Spacing="2">
+                <TextBlock Classes="body small muted" Text="{Binding OrderNote}" TextWrapping="Wrap"/>
+                <TextBlock Classes="body small muted" Text="{DynamicResource ItemsPaleNote}" TextWrapping="Wrap"/>
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding Items}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CardItemViewModel">
+                        <DockPanel MinHeight="48">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" Margin="16,6,0,6" VerticalAlignment="Top">
+                                <Button Classes="outline small" Command="{Binding MoveUpCommand}" AutomationProperties.Name="{Binding MoveUpText}">
+                                    <Path Data="M1,7 L6,2 L11,7" Stroke="{DynamicResource AppTextBrush}" StrokeThickness="1.8"/>
+                                </Button>
+                                <Button Classes="outline small" Command="{Binding MoveDownCommand}" AutomationProperties.Name="{Binding MoveDownText}">
+                                    <Path Data="M1,2 L6,7 L11,2" Stroke="{DynamicResource AppTextBrush}" StrokeThickness="1.8"/>
+                                </Button>
+                            </StackPanel>
+                            <ToggleButton Classes="switch" DockPanel.Dock="Left" Width="180" Margin="0,0,24,0" VerticalAlignment="Top" DataContext="{Binding Switch}"
+                                          IsChecked="{Binding IsShown}" AutomationProperties.Name="{Binding Name}">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <Border Width="10" Height="10" CornerRadius="3" VerticalAlignment="Center" Background="{Binding Color, Converter={StaticResource HexBrush}}"/>
+                                    <TextBlock Classes="body" Text="{Binding Name}"/>
+                                </StackPanel>
+                            </ToggleButton>
+                            <ItemsControl Margin="0,6" VerticalAlignment="Top" ItemsSource="{Binding Infos}" IsEnabled="{Binding Switch.IsShown}">
+                                <ItemsControl.Styles>
+                                    <Style Selector="ItemsControl:disabled">
+                                        <Setter Property="Opacity" Value="0.45"/>
+                                    </Style>
+                                </ItemsControl.Styles>
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel ItemSpacing="6" LineSpacing="6"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:CardInfoViewModel">
+                                        <ToggleButton Classes="chip" Classes.unreadable="{Binding !IsReadable}" IsChecked="{Binding IsShown}" Content="{Binding Name}"
+                                                      AutomationProperties.Name="{Binding FullName}"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </DockPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </Border>
+</UserControl>

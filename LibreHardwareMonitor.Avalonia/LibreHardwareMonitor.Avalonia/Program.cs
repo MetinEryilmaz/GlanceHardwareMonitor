@@ -2,6 +2,7 @@
 
 using Avalonia;
 using LibreHardwareMonitor.Avalonia.UI.Application;
+using LibreHardwareMonitor.Avalonia.UI.Services;
 
 namespace LibreHardwareMonitor.Avalonia;
 
@@ -11,13 +12,20 @@ namespace LibreHardwareMonitor.Avalonia;
 internal static class Program
 {
     /// <summary>
-    /// Starts the desktop application.
+    /// Starts the desktop application, or shows the window of the copy that already runs.
     /// </summary>
     /// <param name="args">The command-line arguments.</param>
     [STAThread]
     private static void Main(string[] args)
     {
-        BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+        using SingleInstance instance = SingleInstance.Claim();
+
+        if (instance == null)
+            return;
+
+        BuildAvaloniaApp()
+            .AfterSetup(builder => ((App)builder.Instance).SingleInstance = instance)
+            .StartWithClassicDesktopLifetime(args);
     }
 
     /// <summary>

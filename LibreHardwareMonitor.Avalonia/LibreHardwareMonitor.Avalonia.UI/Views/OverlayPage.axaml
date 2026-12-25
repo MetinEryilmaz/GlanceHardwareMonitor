@@ -1,0 +1,115 @@
+﻿<!-- SPDX-License-Identifier: MPL-2.0 -->
+
+<UserControl x:Class="LibreHardwareMonitor.Avalonia.UI.Views.OverlayPage"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:LibreHardwareMonitor.Avalonia.UI.Controls"
+             xmlns:views="using:LibreHardwareMonitor.Avalonia.UI.Views"
+             xmlns:vm="using:LibreHardwareMonitor.Avalonia.Mvvm.ViewModels"
+             x:DataType="vm:OverlayViewModel">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="28,24,28,28" Spacing="16">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                    <Button Classes="outline" Command="{Binding ResetCommand}" Content="{DynamicResource OverlayReset}"/>
+                    <Button Classes="primary" Command="{Binding ToggleCommand}" Content="{Binding ToggleText}"/>
+                </StackPanel>
+                <TextBlock Classes="body page" Text="{DynamicResource NavOverlay}"/>
+            </DockPanel>
+
+            <!-- The preview is a scaled picture of the upper part of a screen, so that the cards wrap as on a real one. -->
+            <Border CornerRadius="10" ClipToBounds="True">
+                <Viewbox Stretch="Uniform">
+                    <Panel Width="1480" Height="420" ClipToBounds="True">
+                        <Viewbox Stretch="UniformToFill" IsVisible="{Binding IsGameScene}">
+                            <Canvas Width="1280" Height="720" Background="#8FA6A8" ClipToBounds="True">
+                                <Path Data="M0 330 L170 210 L300 290 L470 150 L640 300 L800 190 L980 300 L1120 220 L1280 320 L1280 400 L0 400 Z" Fill="#5E777C"/>
+                                <Path Data="M0 380 L1280 380 L1280 720 L0 720 Z" Fill="#54684F"/>
+                                <Path Data="M612 380 L668 380 L1130 720 L150 720 Z" Fill="#3A4043"/>
+                                <Path Data="M637 392 L643 392 L648 440 L632 440 Z M629 464 L651 464 L660 540 L620 540 Z" Fill="#D9DDDB"/>
+                                <Path Data="M530 640 L556 566 L724 566 L750 640 Z" Fill="#9E3B2F"/>
+                                <Path Data="M570 574 L710 574 L724 608 L556 608 Z" Fill="#1C2224"/>
+                                <Rectangle Canvas.Left="516" Canvas.Top="634" Width="248" Height="52" RadiusX="10" RadiusY="10" Fill="#85301F"/>
+                                <Rectangle Canvas.Left="530" Canvas.Top="646" Width="46" Height="14" RadiusX="4" RadiusY="4" Fill="#FFC2A8"/>
+                                <Rectangle Canvas.Left="704" Canvas.Top="646" Width="46" Height="14" RadiusX="4" RadiusY="4" Fill="#FFC2A8"/>
+                                <Rectangle Canvas.Left="532" Canvas.Top="682" Width="42" Height="22" RadiusX="5" RadiusY="5" Fill="#15191A"/>
+                                <Rectangle Canvas.Left="706" Canvas.Top="682" Width="42" Height="22" RadiusX="5" RadiusY="5" Fill="#15191A"/>
+                            </Canvas>
+                        </Viewbox>
+                        <Viewbox Stretch="UniformToFill" IsVisible="{Binding !IsGameScene}">
+                            <views:DesktopPicture/>
+                        </Viewbox>
+                        <controls:PositionPanel Margin="12" Horizontal="{Binding HorizontalPosition}" Vertical="{Binding VerticalPosition}">
+                            <LayoutTransformControl>
+                                <LayoutTransformControl.LayoutTransform>
+                                    <ScaleTransform ScaleX="{Binding Preview.Scale}" ScaleY="{Binding Preview.Scale}"/>
+                                </LayoutTransformControl.LayoutTransform>
+                                <views:OverlayStrip DataContext="{Binding Preview}"/>
+                            </LayoutTransformControl>
+                        </controls:PositionPanel>
+                    </Panel>
+                </Viewbox>
+            </Border>
+
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10">
+                    <TextBlock Classes="body muted" Text="{DynamicResource OverlayPreview}"/>
+                    <ItemsControl Classes="segments page" ItemsSource="{Binding Scenes}" AutomationProperties.Name="{DynamicResource OverlayPreview}"/>
+                </StackPanel>
+                <TextBlock Classes="body small muted" Margin="0,0,16,0" Text="{Binding PreviewNote}" TextWrapping="Wrap"/>
+            </DockPanel>
+
+            <Border Classes="card" IsVisible="{Binding IsAutomaticSupported}">
+                <StackPanel Spacing="8">
+                    <TextBlock Classes="body title" Text="{DynamicResource OverlayWhen}"/>
+                    <ToggleButton Classes="switch" HorizontalAlignment="Stretch" IsChecked="{Binding OpenWithGame}">
+                        <TextBlock Classes="body" Text="{DynamicResource OverlayOpenWithGame}"/>
+                    </ToggleButton>
+                    <WrapPanel ItemSpacing="16" LineSpacing="8">
+                        <TextBlock Classes="body" Text="{DynamicResource OverlayAnyTime}"/>
+                        <ItemsControl Classes="segments" ItemsSource="{Binding Shortcuts}" AutomationProperties.Name="{DynamicResource OverlayAnyTime}"/>
+                    </WrapPanel>
+                    <TextBlock Classes="body small hot" IsVisible="{Binding IsShortcutTaken}" Text="{DynamicResource OverlayShortcutTaken}" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Spacing="18">
+                    <TextBlock Classes="body title" Text="{DynamicResource OverlayWhere}"/>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="body" Text="{DynamicResource OverlayDisplay}"/>
+                        <ItemsControl Classes="segments" HorizontalAlignment="Left" ItemsSource="{Binding DisplayChoices}" AutomationProperties.Name="{DynamicResource OverlayDisplay}"/>
+                        <TextBlock Classes="body small muted" Text="{DynamicResource OverlayDisplayNote}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <controls:TwoColumnPanel Spacing="36">
+                        <StackPanel Spacing="8">
+                            <DockPanel>
+                                <TextBlock Classes="body strong" DockPanel.Dock="Right" Text="{Binding HorizontalPositionText}"/>
+                                <TextBlock Classes="body" Text="{DynamicResource OverlayHorizontal}"/>
+                            </DockPanel>
+                            <ItemsControl Classes="segments" HorizontalAlignment="Left" ItemsSource="{Binding HorizontalPlaces}" AutomationProperties.Name="{DynamicResource OverlayHorizontal}"/>
+                            <Slider Minimum="0" Maximum="100" TickFrequency="1" SmallChange="1" LargeChange="10" IsSnapToTickEnabled="True"
+                                    Value="{Binding HorizontalPosition}" AutomationProperties.Name="{DynamicResource OverlayHorizontal}"/>
+                        </StackPanel>
+                        <StackPanel Spacing="8">
+                            <DockPanel>
+                                <TextBlock Classes="body strong" DockPanel.Dock="Right" Text="{Binding VerticalPositionText}"/>
+                                <TextBlock Classes="body" Text="{DynamicResource OverlayVertical}"/>
+                            </DockPanel>
+                            <ItemsControl Classes="segments" HorizontalAlignment="Left" ItemsSource="{Binding VerticalPlaces}" AutomationProperties.Name="{DynamicResource OverlayVertical}"/>
+                            <Slider Minimum="0" Maximum="100" TickFrequency="1" SmallChange="1" LargeChange="10" IsSnapToTickEnabled="True"
+                                    Value="{Binding VerticalPosition}" AutomationProperties.Name="{DynamicResource OverlayVertical}"/>
+                        </StackPanel>
+                    </controls:TwoColumnPanel>
+                </StackPanel>
+            </Border>
+
+            <controls:TwoColumnPanel>
+                <views:LookOptions/>
+                <views:NumberOptions/>
+            </controls:TwoColumnPanel>
+
+            <views:ItemOptions/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

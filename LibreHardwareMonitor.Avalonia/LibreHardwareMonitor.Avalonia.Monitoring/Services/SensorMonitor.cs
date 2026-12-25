@@ -49,6 +49,21 @@ public sealed class SensorMonitor : IAsyncDisposable
     private Task _shutdown;
 
     /// <summary>
+    /// The finder for the drives and the network adapter that a dashboard shows.
+    /// </summary>
+    private readonly DeviceRoleResolver _roles = new();
+
+    /// <summary>
+    /// The kind of the memory modules. A null value indicates that it is unknown.
+    /// </summary>
+    private string _memoryName;
+
+    /// <summary>
+    /// Whether to forget the minimum and maximum readings before the next poll. Zero means no.
+    /// </summary>
+    private int _resetRequested;
+
+    /// <summary>
     /// Holds the initial or most recently applied configuration.
     /// </summary>
     private SensorMonitorOptions _options;
@@ -91,6 +106,14 @@ public sealed class SensorMonitor : IAsyncDisposable
             CancellationToken cancellationToken = _cancellation.Token;
             _worker = Task.Run(() => RunAsync(cancellationToken));
         }
+    }
+
+    /// <summary>
+    /// Forgets the minimum and maximum readings at the start of the next poll.
+    /// </summary>
+    public void RequestMinMaxReset()
+    {
+        Interlocked.Exchange(ref _resetRequested, 1);
     }
 
     /// <summary>
@@ -230,6 +253,7 @@ public sealed class SensorMonitor : IAsyncDisposable
             SetHardwareOptions(_options);
 
             _computer.Open();
+            _memoryName = GetMemoryName();
 
             // Process configuration requests, poll hardware and publish one snapshot per cycle.
             while (!cancellationToken.IsCancellationRequested)
@@ -266,6 +290,9 @@ public sealed class SensorMonitor : IAsyncDisposable
                 cancellationToken.ThrowIfCancellationRequested();
 
                 long pollStarted = Stopwatch.GetTimestamp();
+
+                if (Interlocked.Exchange(ref _resetRequested, 0) != 0)
+                    ResetMinMax(_computer.Hardware);
 
                 // Update each top-level device and its descendants.
                 foreach (IHardware hardware in _computer.Hardware)
@@ -410,6 +437,24 @@ public sealed class SensorMonitor : IAsyncDisposable
     }
 
     /// <summary>
+    /// Forgets the minimum and maximum readings of the devices and their child devices.
+    /// </summary>
+    /// <param name="devices">The devices to reset.</param>
+    private static void ResetMinMax(IEnumerable<IHardware> devices)
+    {
+        foreach (IHardware hardware in devices)
+        {
+            foreach (ISensor sensor in hardware.Sensors)
+            {
+                sensor.ResetMin();
+                sensor.ResetMax();
+            }
+
+            ResetMinMax(hardware.SubHardware);
+        }
+    }
+
+    /// <summary>
     /// Refreshes a hardware device and all its child devices.
     /// </summary>
     /// <param name="hardware">The hardware device to refresh.</param>
@@ -428,6 +473,22 @@ public sealed class SensorMonitor : IAsyncDisposable
         {
             UpdateHardware(subHardware);
         }
+    }
+
+    /// <summary>
+    /// Describes the first memory module, for example as DDR4-3200.
+    /// </summary>
+    /// <returns>The description. A null value indicates that the PC does not report it.</returns>
+    private string GetMemoryName()
+    {
+        MemoryDevice module = _computer.SMBios?.MemoryDevices.FirstOrDefault(device => device.Size > 0);
+
+        if (module == null || module.Type is MemoryType.Other or MemoryType.Unknown || !Enum.IsDefined(module.Type))
+            return null;
+
+        int speed = module.ConfiguredSpeed > 0 ? module.ConfiguredSpeed : module.Speed;
+
+        return speed > 0 ? $"{module.Type}-{speed}" : module.Type.ToString();
     }
 
     /// <summary>
@@ -454,7 +515,7 @@ public sealed class SensorMonitor : IAsyncDisposable
             null,
             hardware);
 
-        return new SensorTreeSnapshot(DateTime.Now, new[] { computer });
+        return new SensorTreeSnapshot(DateTime.Now, new[] { computer }, _roles.Resolve(_computer.Hardware), _memoryName);
     }
 
     /// <summary>

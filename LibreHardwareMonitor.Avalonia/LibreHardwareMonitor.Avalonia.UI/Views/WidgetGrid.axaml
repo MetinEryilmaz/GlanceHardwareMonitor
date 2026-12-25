@@ -1,0 +1,216 @@
+﻿<!-- SPDX-License-Identifier: MPL-2.0 -->
+
+<UserControl x:Class="LibreHardwareMonitor.Avalonia.UI.Views.WidgetGrid"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:LibreHardwareMonitor.Avalonia.UI.Controls"
+             xmlns:converters="using:LibreHardwareMonitor.Avalonia.UI.Converters"
+             xmlns:vm="using:LibreHardwareMonitor.Avalonia.Mvvm.ViewModels"
+             x:Name="Grid"
+             x:DataType="vm:PartCardsViewModel"
+             Foreground="#F1F3F5">
+    <UserControl.Resources>
+        <converters:HexBrushConverter x:Key="HexBrush"/>
+        <converters:HardwarePartIconConverter x:Key="PartIcon"/>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <StyleInclude Source="avares://LibreHardwareMonitor.Avalonia.UI/Styles/PartCardStyles.axaml"/>
+        <Style Selector="TextBlock">
+            <Setter Property="FontSize" Value="15"/>
+        </Style>
+        <Style Selector="TextBlock.big">
+            <Setter Property="FontStretch" Value="SemiCondensed"/>
+            <Setter Property="FontSize" Value="48"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="LineHeight" Value="50"/>
+            <Setter Property="ClipToBounds" Value="False"/>
+        </Style>
+        <Style Selector="TextBlock.big.long">
+            <Setter Property="FontSize" Value="30"/>
+            <!-- Puts the smaller number on the same line as the numbers beside it. -->
+            <Setter Property="RenderTransform" Value="translateY(5px)"/>
+        </Style>
+        <Style Selector="Run.unit">
+            <Setter Property="FontSize" Value="24"/>
+        </Style>
+        <Style Selector="Run.unit.long">
+            <Setter Property="FontSize" Value="18"/>
+        </Style>
+        <Style Selector="TextBlock.label, TextBlock.value">
+            <Setter Property="LineHeight" Value="21"/>
+            <Setter Property="ClipToBounds" Value="False"/>
+        </Style>
+        <!-- The arrows come from another font, which moves their line down. -->
+        <Style Selector="TextBlock.arrow">
+            <Setter Property="RenderTransform" Value="translateY(-2px)"/>
+        </Style>
+        <Style Selector="TextBlock.key">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </UserControl.Styles>
+
+    <ItemsControl HorizontalAlignment="Left" VerticalAlignment="Top" ItemsSource="{Binding Groups}">
+        <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+                <controls:WidgetPanel x:DataType="vm:PartCardsViewModel" Columns="{Binding Columns}" ColumnWidth="{Binding ColumnWidth}" Spacing="{Binding Spacing}"/>
+            </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:PartCardGroup">
+                <Border CornerRadius="10" ClipToBounds="True">
+                    <ItemsControl ItemsSource="{Binding Cards}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <controls:CardGroupPanel IsStacked="{Binding #Grid.((vm:PartCardsViewModel)DataContext).IsCompact}"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PartCardViewModel">
+                                <Panel Background="{Binding Background, Converter={StaticResource HexBrush}}">
+
+                                    <!-- Compact -->
+                                    <StackPanel Margin="14,8,14,10" Spacing="5" IsVisible="{Binding #Grid.((vm:PartCardsViewModel)DataContext).IsCompact}">
+                                        <DockPanel MinHeight="21">
+                                            <Panel DockPanel.Dock="Left" Height="21" MaxWidth="150" VerticalAlignment="Top" IsVisible="{Binding Content.HasLabel}">
+                                                <Viewbox Width="21" Height="21" HorizontalAlignment="Left" IsVisible="{Binding #Grid.((vm:PartCardsViewModel)DataContext).HasIcons}">
+                                                    <Path Classes="icon" Data="{Binding Part, Converter={StaticResource PartIcon}}" Stroke="{Binding Color, Converter={StaticResource HexBrush}}"/>
+                                                </Viewbox>
+                                                <TextBlock Classes="number" Foreground="{Binding Color, Converter={StaticResource HexBrush}}" Text="{Binding Content.Label}" TextTrimming="CharacterEllipsis"
+                                                           IsVisible="{Binding !#Grid.((vm:PartCardsViewModel)DataContext).HasIcons}"/>
+                                            </Panel>
+                                            <ItemsControl Margin="12,0,0,0" ItemsSource="{Binding Numbers}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <WrapPanel ItemsAlignment="End" ItemSpacing="12"/>
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:CardNumberSlot">
+                                                        <Panel MinWidth="40" Height="21">
+                                                            <TextBlock Classes.number="{Binding Number.IsTemperature}" Classes.arrow="{Binding Number.HasArrow}" TextAlignment="Right" Foreground="{Binding Number.Color, Converter={StaticResource HexBrush}}" Text="{Binding Number.Text}"/>
+                                                        </Panel>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </DockPanel>
+                                        <controls:FillBar IsVisible="{Binding Content.HasGraph}" Height="4" CornerRadius="2" Track="#29FFFFFF" Fill="{Binding Color, Converter={StaticResource HexBrush}}" Value="{Binding Content.Fill}"/>
+                                    </StackPanel>
+
+                                    <!-- Standard -->
+                                    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="18,12,18,16" IsVisible="{Binding #Grid.((vm:PartCardsViewModel)DataContext).IsStandard}">
+                                        <!-- A hidden label keeps its place, so that the numbers of all cards stay on one line. -->
+                                        <Panel Height="26">
+                                            <Panel IsVisible="{Binding Content.HasLabel}">
+                                                <Viewbox Width="26" Height="26" HorizontalAlignment="Left" IsVisible="{Binding #Grid.((vm:PartCardsViewModel)DataContext).HasIcons}">
+                                                    <Path Classes="icon" Data="{Binding Part, Converter={StaticResource PartIcon}}" Stroke="{Binding Color, Converter={StaticResource HexBrush}}"/>
+                                                </Viewbox>
+                                                <TextBlock Classes="number" Foreground="{Binding Color, Converter={StaticResource HexBrush}}" Text="{Binding Content.Label}" TextTrimming="CharacterEllipsis"
+                                                           IsVisible="{Binding !#Grid.((vm:PartCardsViewModel)DataContext).HasIcons}"/>
+                                            </Panel>
+                                        </Panel>
+                                        <TextBlock Grid.Row="1" Classes="big" Foreground="{Binding Content.ValueColor, Converter={StaticResource HexBrush}, FallbackValue={x:Null}}" Classes.long="{Binding Content.IsLong}">
+                                            <Run Text="{Binding Content.Value}"/><Run Classes="unit" Classes.long="{Binding Content.IsLong}" Text="{Binding Content.Unit}"/>
+                                        </TextBlock>
+                                        <ItemsControl Grid.Row="2" Margin="0,4,0,10" ItemsSource="{Binding Notes}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel ItemSpacing="12" LineSpacing="2"/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:CardNumberSlot">
+                                                    <TextBlock Classes="note" TextTrimming="CharacterEllipsis" Foreground="{Binding Number.Color, Converter={StaticResource HexBrush}}" Text="{Binding Number.Text}"/>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <controls:FillBar Grid.Row="3" IsVisible="{Binding Content.HasGraph}" Height="6" CornerRadius="3" Track="#29FFFFFF" Fill="{Binding Color, Converter={StaticResource HexBrush}}" Value="{Binding Content.Fill}"/>
+                                    </Grid>
+
+                                    <!-- Detailed -->
+                                    <Grid RowDefinitions="*,Auto,Auto" RowSpacing="10" IsVisible="{Binding #Grid.((vm:PartCardsViewModel)DataContext).IsDetailed}">
+                                        <StackPanel Margin="18,12,18,0">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Height="26">
+                                                <Panel IsVisible="{Binding Content.HasLabel}">
+                                                    <Viewbox Width="26" Height="26" HorizontalAlignment="Left" IsVisible="{Binding #Grid.((vm:PartCardsViewModel)DataContext).HasIcons}">
+                                                        <Path Classes="icon" Data="{Binding Part, Converter={StaticResource PartIcon}}" Stroke="{Binding Color, Converter={StaticResource HexBrush}}"/>
+                                                    </Viewbox>
+                                                    <TextBlock Classes="number" Foreground="{Binding Color, Converter={StaticResource HexBrush}}" Text="{Binding Content.Label}" TextTrimming="CharacterEllipsis"
+                                                               IsVisible="{Binding !#Grid.((vm:PartCardsViewModel)DataContext).HasIcons}"/>
+                                                </Panel>
+                                                <ItemsControl Grid.Column="1" VerticalAlignment="Center" ItemsSource="{Binding Notes}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <StackPanel Orientation="Horizontal"/>
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="vm:CardNumberSlot">
+                                                            <TextBlock Classes="note" Foreground="{Binding Number.Color, Converter={StaticResource HexBrush}}" Text="{Binding Number.Text}"/>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </Grid>
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14" MinHeight="68">
+                                                <Panel Height="68" VerticalAlignment="Top">
+                                                    <TextBlock Classes="big" VerticalAlignment="Bottom" Foreground="{Binding Content.ValueColor, Converter={StaticResource HexBrush}, FallbackValue={x:Null}}" Classes.long="{Binding Content.IsLong}">
+                                                        <Run Text="{Binding Content.Value}"/><Run Classes="unit" Classes.long="{Binding Content.IsLong}" Text="{Binding Content.Unit}"/>
+                                                    </TextBlock>
+                                                </Panel>
+                                                <ItemsControl Grid.Column="1" VerticalAlignment="Bottom" ItemsSource="{Binding RowColumns}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <StackPanel Orientation="Horizontal" Spacing="14"/>
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="vm:CardRowColumn">
+                                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                                                                <ItemsControl ItemsSource="{Binding Rows}">
+                                                                    <ItemsControl.ItemTemplate>
+                                                                        <DataTemplate x:DataType="vm:CardNumberSlot">
+                                                                            <TextBlock Classes="label" Text="{Binding Number.Label}" TextTrimming="CharacterEllipsis" MaxWidth="120"/>
+                                                                        </DataTemplate>
+                                                                    </ItemsControl.ItemTemplate>
+                                                                </ItemsControl>
+                                                                <ItemsControl Grid.Column="1" ItemsSource="{Binding Rows}">
+                                                                    <ItemsControl.ItemTemplate>
+                                                                        <DataTemplate x:DataType="vm:CardNumberSlot">
+                                                                            <TextBlock Classes="value" TextAlignment="Right" Foreground="{Binding Number.Color, Converter={StaticResource HexBrush}}" Text="{Binding Number.Text}"/>
+                                                                        </DataTemplate>
+                                                                    </ItemsControl.ItemTemplate>
+                                                                </ItemsControl>
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </Grid>
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="18" Margin="18,0" IsVisible="{Binding Content.HasGraph}">
+                                            <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding Content.LineName, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                <Path Classes="line" Classes.hot="{Binding Content.IsLineHot}" Width="16" Height="12" VerticalAlignment="Center"
+                                                      Data="M1 9 L6 5 L10 7 L15 2" StrokeThickness="3" StrokeLineCap="Round" StrokeJoin="Round"/>
+                                                <TextBlock Classes="key" Classes.hot="{Binding Content.IsLineHot}" Text="{Binding Content.LineName}"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                                <Path Width="16" Height="12" VerticalAlignment="Center" Data="M1 12V5H4V12Z M6.5 12V1H9.5V12Z M12 12V7H15V12Z" Fill="{Binding Color, Converter={StaticResource HexBrush}}"/>
+                                                <TextBlock Classes="key" Foreground="{Binding Color, Converter={StaticResource HexBrush}}" Text="{Binding Content.BarName}"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <controls:LoadTemperatureGraph Grid.Row="2" Height="64" MaximumBars="34" IsVisible="{Binding Content.HasGraph}"
+                                                                       Classes.hot="{Binding Content.IsLineHot}"
+                                                                       AutomationProperties.Name="{Binding Content.Label}"
+                                                                       EdgeBrush="#101214"
+                                                                       LoadBrush="{Binding Color, Converter={StaticResource HexBrush}}"
+                                                                       Samples="{Binding Content.Samples}"/>
+                                    </Grid>
+                                </Panel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>

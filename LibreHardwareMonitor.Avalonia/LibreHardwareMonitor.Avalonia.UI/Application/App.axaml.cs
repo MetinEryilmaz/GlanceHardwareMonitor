@@ -57,6 +57,41 @@ public sealed partial class App : AvaloniaApplication, ISettingsDialogService, I
     private SensorMonitor _monitor;
 
     /// <summary>
+    /// The monitor for the app breakdown. It rests while no page shows the breakdown.
+    /// </summary>
+    private AppUsageMonitor _appUsageMonitor;
+
+    /// <summary>
+    /// The monitor that notices games and reads their frames per second.
+    /// </summary>
+    private GameMonitor _gameMonitor;
+
+    /// <summary>
+    /// The keys that show or hide the overlay.
+    /// </summary>
+    private GlobalShortcut _overlayShortcut;
+
+    /// <summary>
+    /// The keys that were last registered. A null value indicates that none were.
+    /// </summary>
+    private OverlayShortcut? _registeredShortcut;
+
+    /// <summary>
+    /// The overlay on the screen. A null value indicates that it is hidden.
+    /// </summary>
+    private OverlayWindow _overlayWindow;
+
+    /// <summary>
+    /// The widgets on the desktop. A null value indicates that they are hidden.
+    /// </summary>
+    private WidgetWindow _widgetWindow;
+
+    /// <summary>
+    /// The taskbar display. A null value indicates that it is hidden.
+    /// </summary>
+    private TaskbarWindow _taskbarWindow;
+
+    /// <summary>
     /// The main window that owns the settings dialog.
     /// </summary>
     private MainWindow _mainWindow;
@@ -72,14 +107,19 @@ public sealed partial class App : AvaloniaApplication, ISettingsDialogService, I
     private SettingsWindowViewModel _settingsViewModel;
 
     /// <summary>
-    /// The timer that schedules a deferred write of tree expansion states.
+    /// The timer that schedules a deferred write of tree expansion states, overlay and widget preferences.
     /// </summary>
-    private DispatcherTimer _expansionSaveTimer;
+    private DispatcherTimer _settingsSaveTimer;
 
     /// <summary>
-    /// Whether the tree expansion states have unsaved changes.
+    /// Whether the tree expansion states, overlay or widget preferences have unsaved changes.
     /// </summary>
-    private bool _expansionChanged;
+    private bool _hasUnsavedSettings;
+
+    /// <summary>
+    /// Gets or sets the claim to be the only running copy. A null value indicates that other copies are not noticed.
+    /// </summary>
+    public SingleInstance SingleInstance { get; set; }
 
     /// <summary>
     /// Loads the application XAML. Initializes the design resources in the preview.
@@ -87,18 +127,19 @@ public sealed partial class App : AvaloniaApplication, ISettingsDialogService, I
     /// </summary>
     public override void Initialize()
     {
+        // The application styles take their font sizes from this service while they load.
+        Global.FontManager = Design.IsDesignMode ? new MockFontService() : new FontService();
+
         AvaloniaXamlLoader.Load(this);
 
         if (Design.IsDesignMode)
         {
             ApplyLanguage(AppCulture.DefaultName);
 
-            Global.FontManager = new MockFontService();
             RequestedThemeVariant = ThemeVariant.Dark;
         }
         else
         {
-            Global.FontManager = new FontService();
             _settings = _settingsStore.Load();
 
             ApplyLanguage(_settings.Language);
@@ -130,21 +171,189 @@ public sealed partial class App : AvaloniaApplication, ISettingsDialogService, I
 
             desktop.MainWindow = _mainWindow;
 
+            // The overlay and the widgets are windows as well and must not keep the application open.
+            desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
+
             // Schedule a settings write when a tree node changes expansion state.
-            _expansionSaveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
-            _expansionSaveTimer.Tick += (_, _) => SaveExpansionState();
+            _settingsSaveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+            _settingsSaveTimer.Tick += (_, _) => SaveChangedSettings();
             _viewModel.ExpansionChanged += RememberExpansion;
 
             _monitor = new SensorMonitor(_settings.ToSensorMonitorOptions());
             _monitor.SnapshotAvailable += snapshot => Dispatcher.UIThread.Post(() => _viewModel.Apply(snapshot));
             _monitor.ErrorOccurred += message => Dispatcher.UIThread.Post(() => _viewModel.ShowError(message));
 
+            _viewModel.MinMaxResetRequested += _monitor.RequestMinMaxReset;
+
+            _appUsageMonitor = new AppUsageMonitor();
+            _appUsageMonitor.SnapshotAvailable += snapshot => Dispatcher.UIThread.Post(() => _viewModel.Apply(snapshot));
+
+            _gameMonitor = new GameMonitor();
+            _gameMonitor.SnapshotAvailable += snapshot => Dispatcher.UIThread.Post(() => _viewModel.Apply(snapshot));
+
+            _overlayShortcut = new GlobalShortcut();
+            _overlayShortcut.Pressed += () => Dispatcher.UIThread.Post(_viewModel.Overlay.Toggle);
+
+            _mainWindow.Screens.Changed += (_, _) => UpdateDisplays();
+            UpdateDisplays();
+
+            _viewModel.Overlay.SettingsChanged += RememberCardSettings;
+            _viewModel.Widgets.SettingsChanged += RememberCardSettings;
+            _viewModel.Taskbar.SettingsChanged += RememberCardSettings;
+            _viewModel.Overlay.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(OverlayViewModel.IsOpen))
+                    UpdateOverlay();
+            };
+
+            _viewModel.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName != nameof(MainWindowViewModel.Page))
+                    return;
+
+                _viewModel.Taskbar.IsBlockedByIcons = Taskbar.HasIconsAtLeft;
+                UpdateAppUsageActivity();
+            };
+
+            _mainWindow.PropertyChanged += (_, e) =>
+            {
+                if (e.Property == Window.WindowStateProperty)
+                    UpdateAppUsageActivity();
+            };
+
             desktop.Exit += OnDesktopExit;
 
             _monitor.Start();
+            _appUsageMonitor.Start();
+            _gameMonitor.Start();
+            UpdateAppUsageActivity();
+            UpdateOverlayShortcut();
+            UpdateWidgets();
+            UpdateTaskbar();
+
+            SingleInstance?.Listen(() => Dispatcher.UIThread.Post(ShowMainWindow));
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    /// <summary>
+    /// Brings the main window to the front, even if it is minimized.
+    /// </summary>
+    private void ShowMainWindow()
+    {
+        NativeWindow.Restore(_mainWindow);
+        _mainWindow.Activate();
+    }
+
+    /// <summary>
+    /// Measures the apps only while a page that shows them is on screen.
+    /// </summary>
+    private void UpdateAppUsageActivity()
+    {
+        _appUsageMonitor.IsActive = (_mainWindow.WindowState != WindowState.Minimized && _viewModel.NeedsAppUsage) ||
+                                    _viewModel.Overlay.NeedsAppUsage ||
+                                    _viewModel.Widgets.NeedsAppUsage;
+    }
+
+    /// <summary>
+    /// Offers the connected displays for the overlay and the taskbar display.
+    /// </summary>
+    private void UpdateDisplays()
+    {
+        OverlayDisplay[] displays = _mainWindow.Screens.All
+            .Select(screen => new OverlayDisplay(screen.DisplayName ?? string.Empty, screen.Bounds.X, screen.Bounds.Y, screen.Bounds.Width, screen.Bounds.Height))
+            .OrderBy(display => display.X)
+            .ThenBy(display => display.Y)
+            .ToArray();
+
+        _viewModel.Overlay.SetDisplays(displays);
+        _viewModel.Taskbar.SetDisplays(displays);
+    }
+
+    /// <summary>
+    /// Shows or hides the overlay window and measures only what it needs.
+    /// </summary>
+    private void UpdateOverlay()
+    {
+        if (_viewModel.Overlay.IsOpen && _overlayWindow == null)
+        {
+            _overlayWindow = new OverlayWindow(_viewModel.Overlay);
+            _overlayWindow.Show();
+        }
+        else if (!_viewModel.Overlay.IsOpen && _overlayWindow != null)
+        {
+            _overlayWindow.Close();
+            _overlayWindow = null;
+        }
+
+        _gameMonitor.CountFrames = _viewModel.Overlay.NeedsFrames;
+        UpdateAppUsageActivity();
+    }
+
+    /// <summary>
+    /// Shows or hides the widgets and measures only what they need.
+    /// </summary>
+    private void UpdateWidgets()
+    {
+        if (_viewModel.Widgets.IsOpen && _widgetWindow == null)
+        {
+            _widgetWindow = new WidgetWindow(_viewModel.Widgets);
+            _widgetWindow.Show();
+        }
+        else if (!_viewModel.Widgets.IsOpen && _widgetWindow != null)
+        {
+            _widgetWindow.Close();
+            _widgetWindow = null;
+        }
+
+        UpdateAppUsageActivity();
+    }
+
+    /// <summary>
+    /// Shows or hides the taskbar display.
+    /// </summary>
+    private void UpdateTaskbar()
+    {
+        if (_viewModel.Taskbar.IsOpen && _taskbarWindow == null)
+        {
+            _taskbarWindow = new TaskbarWindow(_viewModel.Taskbar);
+            _taskbarWindow.Show();
+        }
+        else if (!_viewModel.Taskbar.IsOpen && _taskbarWindow != null)
+        {
+            _taskbarWindow.Close();
+            _taskbarWindow = null;
+        }
+    }
+
+    /// <summary>
+    /// Listens for the keys from the overlay preferences.
+    /// </summary>
+    private void UpdateOverlayShortcut()
+    {
+        if (_registeredShortcut == _settings.Overlay.Shortcut)
+            return;
+
+        _registeredShortcut = _settings.Overlay.Shortcut;
+        _viewModel.Overlay.IsShortcutTaken = !_overlayShortcut.Register(_settings.Overlay.Shortcut);
+    }
+
+    /// <summary>
+    /// Uses changed overlay and widget preferences and restarts the timer for saving them.
+    /// </summary>
+    private void RememberCardSettings()
+    {
+        _settings = _settings with { Overlay = _viewModel.Overlay.Settings, Widgets = _viewModel.Widgets.Settings, Taskbar = _viewModel.Taskbar.Settings };
+        _hasUnsavedSettings = true;
+
+        UpdateOverlay();
+        UpdateOverlayShortcut();
+        UpdateWidgets();
+        UpdateTaskbar();
+
+        _settingsSaveTimer.Stop();
+        _settingsSaveTimer.Start();
     }
 
     /// <summary>
@@ -166,8 +375,13 @@ public sealed partial class App : AvaloniaApplication, ISettingsDialogService, I
     /// <param name="e">The desktop exit event data.</param>
     private void OnDesktopExit(object sender, ControlledApplicationLifetimeExitEventArgs e)
     {
+        SingleInstance?.StopListening();
+
         try
         {
+            _overlayShortcut.Dispose();
+            _gameMonitor.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            _appUsageMonitor.DisposeAsync().AsTask().GetAwaiter().GetResult();
             _monitor.DisposeAsync().AsTask().GetAwaiter().GetResult();
         }
         catch (Exception exception)
@@ -175,7 +389,7 @@ public sealed partial class App : AvaloniaApplication, ISettingsDialogService, I
             Trace.TraceError("Could not close the sensor monitor: {0}", exception);
         }
 
-        SaveExpansionState();
+        SaveChangedSettings();
     }
 
     /// <inheritdoc/>
@@ -224,8 +438,14 @@ public sealed partial class App : AvaloniaApplication, ISettingsDialogService, I
         bool monitorOptionsApplied = previousMonitorOptions != updatedMonitorOptions &&
                                      await _monitor.TryApplyOptionsAsync(updatedMonitorOptions);
 
-        // Use the current tree state in the settings being saved.
-        updatedSettings = updatedSettings with { ExpandedNodes = _settings.ExpandedNodes };
+        // Use the current tree state, overlay and widget preferences in the settings being saved.
+        updatedSettings = updatedSettings with
+        {
+            ExpandedNodes = _settings.ExpandedNodes,
+            Overlay = _settings.Overlay,
+            Widgets = _settings.Widgets,
+            Taskbar = _settings.Taskbar
+        };
 
         bool startupEnabledChanged = updatedSettings.StartAtLogin != _settings.StartAtLogin;
         bool startupPriorityChanged = updatedSettings.StartAtLogin && updatedSettings.StartupPriority != _settings.StartupPriority;
@@ -278,8 +498,8 @@ public sealed partial class App : AvaloniaApplication, ISettingsDialogService, I
         }
 
         _settings = updatedSettings;
-        _expansionSaveTimer.Stop();
-        _expansionChanged = false;
+        _settingsSaveTimer.Stop();
+        _hasUnsavedSettings = false;
 
         ApplyLanguage(_settings.Language);
         ApplyAppearance(_settings);
@@ -367,31 +587,31 @@ public sealed partial class App : AvaloniaApplication, ISettingsDialogService, I
     private void RememberExpansion(string nodeId, bool isExpanded)
     {
         _settings.ExpandedNodes[nodeId] = isExpanded;
-        _expansionChanged = true;
+        _hasUnsavedSettings = true;
 
-        _expansionSaveTimer.Stop();
-        _expansionSaveTimer.Start();
+        _settingsSaveTimer.Stop();
+        _settingsSaveTimer.Start();
     }
 
     /// <summary>
-    /// Stops the save timer. Writes the settings if they contain unsaved expansion states.
+    /// Stops the save timer. Writes the settings if they contain unsaved changes.
     /// Logs file access errors.
     /// </summary>
-    private void SaveExpansionState()
+    private void SaveChangedSettings()
     {
-        _expansionSaveTimer.Stop();
+        _settingsSaveTimer.Stop();
 
-        if (!_expansionChanged)
+        if (!_hasUnsavedSettings)
             return;
 
         try
         {
             _settingsStore.Save(_settings);
-            _expansionChanged = false;
+            _hasUnsavedSettings = false;
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            Trace.TraceError("Could not save the hardware tree state: {0}", exception);
+            Trace.TraceError("Could not save the settings: {0}", exception);
         }
     }
 }

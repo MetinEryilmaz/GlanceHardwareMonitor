@@ -1,0 +1,82 @@
+﻿<!-- SPDX-License-Identifier: MPL-2.0 -->
+
+<UserControl x:Class="LibreHardwareMonitor.Avalonia.UI.Views.HeroCard"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:LibreHardwareMonitor.Avalonia.UI.Controls"
+             xmlns:data="using:BlackSharp.UI.Avalonia.Data"
+             xmlns:global="using:LibreHardwareMonitor.Avalonia.UI.Application"
+             xmlns:vm="using:LibreHardwareMonitor.Avalonia.Mvvm.ViewModels"
+             x:Name="Card"
+             x:DataType="vm:HeroCardViewModel">
+    <UserControl.Styles>
+        <Style Selector="controls|LoadTemperatureGraph">
+            <Setter Property="TemperatureBrush" Value="{DynamicResource AppTextBrush}"/>
+        </Style>
+        <Style Selector="controls|LoadTemperatureGraph.hot">
+            <Setter Property="TemperatureBrush" Value="{DynamicResource TemperatureHotBrush}"/>
+        </Style>
+        <Style Selector="Path.line">
+            <Setter Property="Stroke" Value="{DynamicResource AppTextBrush}"/>
+        </Style>
+        <Style Selector="Path.line.hot">
+            <Setter Property="Stroke" Value="{DynamicResource TemperatureHotBrush}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Border Classes="card" Padding="0">
+        <Grid RowDefinitions="Auto,*,Auto">
+            <StackPanel Margin="20,18,20,8" Spacing="12">
+                <DockPanel>
+                    <TextBlock Classes="body small muted" DockPanel.Dock="Right" Text="{Binding Device}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Classes="body title" Margin="0,0,12,0" Text="{Binding Title}"/>
+                </DockPanel>
+
+                <Grid ColumnDefinitions="Auto,*">
+                    <TextBlock Classes="body hero" Classes.hot="{Binding IsHot}" Classes.muted="{Binding !HasTemperature}" ToolTip.Tip="{Binding MissingReason}">
+                        <Run Text="{Binding Temperature}"/><Run FontSize="{data:ScaleFontBinding Path=GlobalFontSize, Factor=2.333, Source={x:Static global:Global.FontManager}}" Text="{Binding TemperatureUnit}"/>
+                    </TextBlock>
+
+                    <ItemsControl Grid.Column="1" Margin="20,0,0,0" HorizontalAlignment="Right" VerticalAlignment="Bottom" ItemsSource="{Binding Metrics}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="2" ColumnSpacing="18" RowSpacing="3"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:MetricViewModel">
+                                <DockPanel Background="Transparent" ToolTip.Tip="{Binding MissingReason}">
+                                    <TextBlock Classes="body medium right" Classes.hot="{Binding IsHot}" Classes.muted="{Binding IsMissing}" DockPanel.Dock="Right" Text="{Binding Value}"/>
+                                    <TextBlock Classes="body muted" Margin="0,0,12,0" Text="{Binding Label}"/>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+
+                <DockPanel>
+                    <TextBlock Classes="body small muted" DockPanel.Dock="Right" Text="{DynamicResource GraphLastMinute}"/>
+                    <WrapPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="7" Margin="0,0,18,0">
+                            <Path Classes="line" Classes.hot="{Binding IsHot}" IsVisible="{Binding HasTemperature}" VerticalAlignment="Center" Width="16" Height="12"
+                                  Data="M1 9 L6 5 L10 7 L15 2" StrokeThickness="3" StrokeLineCap="Round" StrokeJoin="Round"/>
+                            <TextBlock Classes="body small strong" Classes.hot="{Binding IsHot}" Classes.muted="{Binding !HasTemperature}" Text="{Binding TemperatureRange}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <Path VerticalAlignment="Center" Width="16" Height="12" Data="M1 12V5H4V12Z M6.5 12V1H9.5V12Z M12 12V7H15V12Z" Fill="{Binding #Card.Accent}"/>
+                            <TextBlock Classes="body small strong" Foreground="{Binding #Card.Accent}" Text="{Binding LoadRange}"/>
+                        </StackPanel>
+                    </WrapPanel>
+                </DockPanel>
+            </StackPanel>
+
+            <controls:LoadTemperatureGraph Grid.Row="2"
+                                           Height="92"
+                                           Classes.hot="{Binding IsHot}"
+                                           AutomationProperties.Name="{Binding Title}"
+                                           EdgeBrush="{DynamicResource AppBackgroundBrush}"
+                                           LoadBrush="{Binding #Card.Accent}"
+                                           Samples="{Binding Samples}"/>
+        </Grid>
+    </Border>
+</UserControl>

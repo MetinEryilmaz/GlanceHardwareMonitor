@@ -1,0 +1,57 @@
+﻿<!-- SPDX-License-Identifier: MPL-2.0 -->
+
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="AppBackgroundBrush" Color="#101214"/>
+            <SolidColorBrush x:Key="AppNavigationBrush" Color="#0B0D0E"/>
+            <SolidColorBrush x:Key="AppSelectedBrush" Color="#1E2226"/>
+            <SolidColorBrush x:Key="AppCardBrush" Color="#181B1E"/>
+            <SolidColorBrush x:Key="AppTrackBrush" Color="#2B3035"/>
+            <SolidColorBrush x:Key="AppLineBrush" Color="#24282C"/>
+            <SolidColorBrush x:Key="AppBorderBrush" Color="#343A40"/>
+            <SolidColorBrush x:Key="AppTextBrush" Color="#F1F3F5"/>
+            <SolidColorBrush x:Key="AppSoftTextBrush" Color="#C9CED3"/>
+            <SolidColorBrush x:Key="AppMutedTextBrush" Color="#A9B0B8"/>
+            <SolidColorBrush x:Key="PartProcessorBrush" Color="#74B9FF"/>
+            <SolidColorBrush x:Key="SliderTrackValueFill" Color="#74B9FF"/>
+            <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#74B9FF"/>
+            <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#74B9FF"/>
+            <SolidColorBrush x:Key="SliderThumbBackground" Color="#74B9FF"/>
+            <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#74B9FF"/>
+            <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#74B9FF"/>
+            <SolidColorBrush x:Key="PartGraphicsBrush" Color="#A5D86A"/>
+            <SolidColorBrush x:Key="PartStorageBrush" Color="#F29CC3"/>
+            <SolidColorBrush x:Key="PartNetworkBrush" Color="#4FD1C5"/>
+            <SolidColorBrush x:Key="TemperatureCoolBrush" Color="#7FD6C2"/>
+            <SolidColorBrush x:Key="TemperatureWarmBrush" Color="#F2D06B"/>
+            <SolidColorBrush x:Key="TemperatureHotBrush" Color="#FFAA66"/>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F1F3F5"/>
+            <SolidColorBrush x:Key="AppNavigationBrush" Color="#E4E8EC"/>
+            <SolidColorBrush x:Key="AppSelectedBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="AppCardBrush" Color="#FFFFFF"/>
+            <SolidColorBrush x:Key="AppTrackBrush" Color="#DDE2E7"/>
+            <SolidColorBrush x:Key="AppLineBrush" Color="#E6EAEE"/>
+            <SolidColorBrush x:Key="AppBorderBrush" Color="#C3CAD1"/>
+            <SolidColorBrush x:Key="AppTextBrush" Color="#14181C"/>
+            <SolidColorBrush x:Key="AppSoftTextBrush" Color="#333A41"/>
+            <SolidColorBrush x:Key="AppMutedTextBrush" Color="#565F68"/>
+            <SolidColorBrush x:Key="PartProcessorBrush" Color="#1F6FBF"/>
+            <SolidColorBrush x:Key="SliderTrackValueFill" Color="#1F6FBF"/>
+            <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#1F6FBF"/>
+            <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#1F6FBF"/>
+            <SolidColorBrush x:Key="SliderThumbBackground" Color="#1F6FBF"/>
+            <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#1F6FBF"/>
+            <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#1F6FBF"/>
+            <SolidColorBrush x:Key="PartGraphicsBrush" Color="#4C7F16"/>
+            <SolidColorBrush x:Key="PartStorageBrush" Color="#B83F78"/>
+            <SolidColorBrush x:Key="PartNetworkBrush" Color="#0F7F75"/>
+            <SolidColorBrush x:Key="TemperatureCoolBrush" Color="#17806A"/>
+            <SolidColorBrush x:Key="TemperatureWarmBrush" Color="#8A6A00"/>
+            <SolidColorBrush x:Key="TemperatureHotBrush" Color="#B85300"/>
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

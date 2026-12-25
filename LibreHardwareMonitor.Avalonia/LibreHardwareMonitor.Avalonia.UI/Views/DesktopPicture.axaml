@@ -1,0 +1,11 @@
+﻿<!-- SPDX-License-Identifier: MPL-2.0 -->
+
+<UserControl x:Class="LibreHardwareMonitor.Avalonia.UI.Views.DesktopPicture"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Canvas Width="1280" Height="720" Background="#33424C" ClipToBounds="True">
+        <Ellipse Canvas.Left="216" Canvas.Top="146" Width="168" Height="168" Fill="#C9D3D6"/>
+        <Path Data="M0 430 L190 300 L330 400 L520 240 L760 440 L960 330 L1280 470 L1280 720 L0 720 Z" Fill="#283640"/>
+        <Path Data="M0 560 L240 440 L470 560 L700 470 L980 590 L1280 500 L1280 720 L0 720 Z" Fill="#1D2931"/>
+    </Canvas>
+</UserControl>

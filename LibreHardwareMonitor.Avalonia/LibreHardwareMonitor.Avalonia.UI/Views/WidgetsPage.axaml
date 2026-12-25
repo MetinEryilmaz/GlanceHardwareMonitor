@@ -1,0 +1,60 @@
+﻿<!-- SPDX-License-Identifier: MPL-2.0 -->
+
+<UserControl x:Class="LibreHardwareMonitor.Avalonia.UI.Views.WidgetsPage"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:LibreHardwareMonitor.Avalonia.UI.Controls"
+             xmlns:views="using:LibreHardwareMonitor.Avalonia.UI.Views"
+             xmlns:vm="using:LibreHardwareMonitor.Avalonia.Mvvm.ViewModels"
+             x:DataType="vm:WidgetsViewModel">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="28,24,28,28" Spacing="16">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                    <Button Classes="outline" Command="{Binding ResetCommand}" Content="{DynamicResource OverlayReset}"/>
+                    <Button Classes="primary" Command="{Binding ToggleCommand}" Content="{Binding ToggleText}"/>
+                </StackPanel>
+                <TextBlock Classes="body page" Text="{DynamicResource NavWidgets}"/>
+            </DockPanel>
+
+            <controls:TwoColumnPanel SideWidth="390" StackBelow="900">
+                <StackPanel Spacing="16">
+                    <Border CornerRadius="10" ClipToBounds="True">
+                        <Viewbox Stretch="Uniform">
+                            <Panel Width="1280" Height="720" ClipToBounds="True">
+                                <views:DesktopPicture/>
+
+                                <!-- Very large widgets shrink here, so that the preview always shows all of them. -->
+                                <Viewbox Margin="32" HorizontalAlignment="Right" VerticalAlignment="Top" StretchDirection="DownOnly">
+                                    <LayoutTransformControl>
+                                        <LayoutTransformControl.LayoutTransform>
+                                            <ScaleTransform ScaleX="{Binding Preview.Scale}" ScaleY="{Binding Preview.Scale}"/>
+                                        </LayoutTransformControl.LayoutTransform>
+                                        <views:WidgetGrid DataContext="{Binding Preview}"/>
+                                    </LayoutTransformControl>
+                                </Viewbox>
+                            </Panel>
+                        </Viewbox>
+                    </Border>
+                    <TextBlock Classes="body small muted" Text="{DynamicResource OverlayPreviewLive}" TextWrapping="Wrap"/>
+                </StackPanel>
+
+                <StackPanel Spacing="16">
+                    <views:LookOptions/>
+                    <views:NumberOptions/>
+                    <Border Classes="card">
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="body title" Text="{DynamicResource WidgetsPosition}"/>
+                            <TextBlock Classes="body" Text="{DynamicResource WidgetsPositionNote}" TextWrapping="Wrap"/>
+                            <ToggleButton Classes="switch" HorizontalAlignment="Stretch" IsChecked="{Binding KeepAbove}" AutomationProperties.Name="{DynamicResource WidgetsKeepAbove}">
+                                <TextBlock Classes="body" Text="{DynamicResource WidgetsKeepAbove}"/>
+                            </ToggleButton>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </controls:TwoColumnPanel>
+
+            <views:ItemOptions/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

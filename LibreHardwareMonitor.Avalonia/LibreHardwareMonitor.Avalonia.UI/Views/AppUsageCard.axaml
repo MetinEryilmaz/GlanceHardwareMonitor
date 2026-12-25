@@ -1,0 +1,126 @@
+﻿<!-- SPDX-License-Identifier: MPL-2.0 -->
+
+<UserControl x:Class="LibreHardwareMonitor.Avalonia.UI.Views.AppUsageCard"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:LibreHardwareMonitor.Avalonia.UI.Controls"
+             xmlns:converters="using:LibreHardwareMonitor.Avalonia.UI.Converters"
+             xmlns:data="using:BlackSharp.UI.Avalonia.Data"
+             xmlns:global="using:LibreHardwareMonitor.Avalonia.UI.Application"
+             xmlns:views="using:LibreHardwareMonitor.Avalonia.UI.Views"
+             xmlns:vm="using:LibreHardwareMonitor.Avalonia.Mvvm.ViewModels"
+             x:DataType="vm:AppUsageViewModel">
+    <UserControl.Resources>
+        <converters:HexBrushConverter x:Key="HexBrushConverter"/>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="TextBlock.cell">
+            <Setter Property="Width" Value="{data:ScaleFontBinding Path=GlobalFontSize, Factor=8.4, Source={x:Static global:Global.FontManager}}"/>
+            <Setter Property="TextAlignment" Value="Right"/>
+        </Style>
+        <!-- A medium card moves the columns closer together. -->
+        <Style Selector="views|AppUsageCard.medium TextBlock.cell">
+            <Setter Property="Width" Value="{data:ScaleFontBinding Path=GlobalFontSize, Factor=6.6, Source={x:Static global:Global.FontManager}}"/>
+        </Style>
+        <Style Selector="views|AppUsageCard.medium TextBlock.load">
+            <Setter Property="Width" Value="{data:ScaleFontBinding Path=GlobalFontSize, Factor=5.2, Source={x:Static global:Global.FontManager}}"/>
+        </Style>
+        <!-- A narrow card gives the names more room and leaves out the least important column. -->
+        <Style Selector="views|AppUsageCard.compact TextBlock.cell">
+            <Setter Property="Width" Value="{data:ScaleFontBinding Path=GlobalFontSize, Factor=6, Source={x:Static global:Global.FontManager}}"/>
+        </Style>
+        <Style Selector="views|AppUsageCard.compact TextBlock.load">
+            <Setter Property="Width" Value="{data:ScaleFontBinding Path=GlobalFontSize, Factor=4.2, Source={x:Static global:Global.FontManager}}"/>
+        </Style>
+        <Style Selector="views|AppUsageCard.compact TextBlock.reserved">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector="StackPanel.cells">
+            <Setter Property="Orientation" Value="Horizontal"/>
+            <Setter Property="Grid.Column" Value="1"/>
+        </Style>
+        <!-- Rows below a group are indented and quieter. -->
+        <Style Selector="Grid.app">
+            <Setter Property="Margin" Value="36,0,0,0"/>
+        </Style>
+        <Style Selector="Grid.process">
+            <Setter Property="Margin" Value="72,0,0,0"/>
+        </Style>
+        <Style Selector="views|AppUsageCard.compact Grid.app">
+            <Setter Property="Margin" Value="28,0,0,0"/>
+        </Style>
+        <Style Selector="views|AppUsageCard.compact Grid.process">
+            <Setter Property="Margin" Value="44,0,0,0"/>
+        </Style>
+        <Style Selector="Path.chevron">
+            <Setter Property="RenderTransform" Value="none"/>
+            <Setter Property="Stroke" Value="{DynamicResource AppMutedTextBrush}"/>
+        </Style>
+        <Style Selector="Path.chevron.open">
+            <Setter Property="RenderTransform" Value="rotate(90deg)"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Border Classes="card">
+        <StackPanel Spacing="12">
+            <DockPanel>
+                <TextBlock Classes="body small muted" DockPanel.Dock="Right" Text="{Binding MemoryText}"/>
+                <TextBlock Classes="body title" Text="{DynamicResource CardApps}" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+
+            <TextBlock Classes="body muted" IsVisible="{Binding !IsSupported}" Text="{DynamicResource AppsUnavailable}" TextWrapping="Wrap"/>
+
+            <controls:StackedBar Height="20"
+                                 IsVisible="{Binding IsSupported}"
+                                 AutomationProperties.Name="{Binding MemoryText}"
+                                 Segments="{Binding Segments}"
+                                 Track="{DynamicResource AppTrackBrush}"/>
+
+            <StackPanel IsVisible="{Binding IsSupported}">
+                <Border Padding="0,0,0,7" BorderBrush="{DynamicResource AppTrackBrush}" BorderThickness="0,0,0,1">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="body muted medium" Text="{DynamicResource AppsColumnApp}"/>
+                        <StackPanel Classes="cells">
+                            <TextBlock Classes="body muted medium cell" Text="{DynamicResource AppsColumnMemory}" ToolTip.Tip="{DynamicResource AppsColumnMemoryToolTip}"/>
+                            <TextBlock Classes="body muted medium cell" Text="{DynamicResource AppsColumnUnused}" ToolTip.Tip="{DynamicResource AppsColumnUnusedToolTip}"/>
+                            <TextBlock Classes="body muted medium cell reserved" Text="{DynamicResource AppsColumnReserved}" ToolTip.Tip="{DynamicResource AppsColumnReservedToolTip}"/>
+                            <TextBlock Classes="body muted medium cell load" Text="{DynamicResource AppsColumnProcessor}" ToolTip.Tip="{DynamicResource AppsColumnProcessorToolTip}"/>
+                            <TextBlock Classes="body muted medium cell load" Text="{DynamicResource AppsColumnGraphics}" ToolTip.Tip="{DynamicResource AppsColumnGraphicsToolTip}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <ItemsControl ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:AppUsageRowViewModel">
+                            <Button Classes="row" Command="{Binding ToggleCommand}" ToolTip.Tip="{Binding Name}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding Name}">
+                                <Border Padding="0,9" BorderBrush="{DynamicResource AppLineBrush}" BorderThickness="0,0,0,1">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <Grid ColumnDefinitions="24,Auto,*" Classes.app="{Binding IsApp}" Classes.process="{Binding IsProcess}">
+                                            <Path Classes="chevron" Classes.open="{Binding IsExpanded}" IsVisible="{Binding CanExpand}"
+                                                  Width="12" Height="12" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                  Data="M4 2 L8 6 L4 10" StrokeThickness="1.75"/>
+                                            <Border Grid.Column="1" Width="10" Height="10" Margin="8,0,0,0" CornerRadius="3" IsVisible="{Binding IsGroup}"
+                                                    Background="{Binding Color, Converter={StaticResource HexBrushConverter}}"/>
+                                            <StackPanel Grid.Column="2" Margin="10,0,8,0" VerticalAlignment="Center">
+                                                <TextBlock Classes="body" Classes.strong="{Binding IsGroup}" Classes.soft="{Binding !IsGroup}" Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Classes="body small muted" IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNotNull}}" Text="{Binding Details}" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <StackPanel Classes="cells">
+                                            <TextBlock Classes="body cell" Classes.strong="{Binding IsGroup}" Classes.soft="{Binding !IsGroup}" Text="{Binding Memory}"/>
+                                            <TextBlock Classes="body cell" Classes.soft="{Binding !IsGroup}" Classes.hot="{Binding HasMuchUnused}" Text="{Binding Unused}"/>
+                                            <TextBlock Classes="body cell reserved" Classes.soft="{Binding !IsGroup}" Text="{Binding Reserved}"/>
+                                            <TextBlock Classes="body cell load" Classes.soft="{Binding !IsGroup}" Text="{Binding Processor}"/>
+                                            <TextBlock Classes="body cell load" Classes.soft="{Binding !IsGroup}" Text="{Binding Graphics}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

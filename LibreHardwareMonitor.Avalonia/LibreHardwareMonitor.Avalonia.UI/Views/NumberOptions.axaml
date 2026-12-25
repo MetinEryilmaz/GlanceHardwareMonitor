@@ -1,0 +1,25 @@
+﻿<!-- SPDX-License-Identifier: MPL-2.0 -->
+
+<UserControl x:Class="LibreHardwareMonitor.Avalonia.UI.Views.NumberOptions"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LibreHardwareMonitor.Avalonia.Mvvm.ViewModels"
+             x:DataType="vm:CardSurfaceViewModel">
+    <Border Classes="card">
+        <StackPanel Spacing="18">
+            <TextBlock Classes="body title" Text="{DynamicResource OverlayNumbers}"/>
+            <StackPanel Spacing="8">
+                <TextBlock Classes="body" Text="{DynamicResource OverlayLabels}"/>
+                <ItemsControl Classes="segments" HorizontalAlignment="Left" ItemsSource="{Binding Labels}" AutomationProperties.Name="{DynamicResource OverlayLabels}"/>
+            </StackPanel>
+            <StackPanel Spacing="8">
+                <TextBlock Classes="body" Text="{DynamicResource OverlayMemoryFormat}"/>
+                <ItemsControl Classes="segments" HorizontalAlignment="Left" ItemsSource="{Binding MemoryFormats}" AutomationProperties.Name="{DynamicResource OverlayMemoryFormat}"/>
+            </StackPanel>
+            <StackPanel Spacing="8">
+                <TextBlock Classes="body" Text="{DynamicResource OverlayVideoMemoryFormat}"/>
+                <ItemsControl Classes="segments" HorizontalAlignment="Left" ItemsSource="{Binding VideoMemoryFormats}" AutomationProperties.Name="{DynamicResource OverlayVideoMemoryFormat}"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>
