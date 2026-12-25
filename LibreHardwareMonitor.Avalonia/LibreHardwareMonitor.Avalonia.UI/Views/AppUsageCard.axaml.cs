@@ -26,7 +26,7 @@ public sealed partial class AppUsageCard : UserControl
     /// <summary>
     /// The width below which the columns move closer together.
     /// </summary>
-    private const double MediumWidth = 880;
+    private const double MediumWidth = 980;
 
     /// <inheritdoc/>
     protected override void OnSizeChanged(SizeChangedEventArgs e)

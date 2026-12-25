@@ -40,9 +40,11 @@ public sealed record AppUsageEntry(string Key, string Name, string StartedBy, Ap
 /// One running process.
 /// </summary>
 /// <param name="Id">The process identifier.</param>
+/// <param name="Created">The creation time in 100 ns units.</param>
 /// <param name="Name">The file name of the program.</param>
+/// <param name="CanRelease">Whether its memory can be released. Windows itself, games, anti-cheat and antivirus programs are left alone.</param>
 /// <param name="Usage">What the process uses.</param>
-public sealed record AppUsageProcess(int Id, string Name, AppUsageValues Usage);
+public sealed record AppUsageProcess(int Id, long Created, string Name, bool CanRelease, AppUsageValues Usage);
 
 /// <summary>
 /// The measurements shown for a process, an app or a group.

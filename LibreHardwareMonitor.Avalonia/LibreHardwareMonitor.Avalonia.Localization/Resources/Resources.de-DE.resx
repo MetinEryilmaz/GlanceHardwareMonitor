@@ -695,7 +695,7 @@
     <value>gestartet von {0}</value>
   </data>
   <data name="AppsProcessFormat" xml:space="preserve">
-    <value>{0}, Prozess {1}</value>
+    <value>{1}: {0}</value>
   </data>
   <data name="AppsUnavailable" xml:space="preserve">
     <value>Die App-Übersicht ist nur unter Windows verfügbar.</value>
@@ -1002,5 +1002,32 @@
   </data>
   <data name="ItemsBar" xml:space="preserve">
     <value>Balken</value>
+  </data>
+  <data name="AppsRelease" xml:space="preserve">
+    <value>Freigeben</value>
+  </data>
+  <data name="AppsReleaseNameFormat" xml:space="preserve">
+    <value>Speicher freigeben: {0}</value>
+  </data>
+  <data name="AppsReleaseToolTipFormat" xml:space="preserve">
+    <value>Holt RAM zurück, den {0} gerade nicht braucht. Windows kann einen Teil davon komprimiert behalten. Die App kann kurz langsamer sein.</value>
+  </data>
+  <data name="AppsReleaseNote" xml:space="preserve">
+    <value>Freigeben holt RAM zurück, den eine App gerade nicht braucht. Windows kann einen Teil davon komprimiert behalten.</value>
+  </data>
+  <data name="AppsReleasingFormat" xml:space="preserve">
+    <value>Speicher wird freigegeben: {0} …</value>
+  </data>
+  <data name="AppsReleasedFormat" xml:space="preserve">
+    <value>{0}: {1} freigegeben.</value>
+  </data>
+  <data name="AppsReleasedPartlyFormat" xml:space="preserve">
+    <value>{0}: {1} freigegeben. Windows schützt {2} der Prozesse.</value>
+  </data>
+  <data name="AppsReleasedNothingFormat" xml:space="preserve">
+    <value>{0}: nichts freizugeben.</value>
+  </data>
+  <data name="AppsReleaseDeniedFormat" xml:space="preserve">
+    <value>{0}: Windows erlaubt dieser App nicht, den Speicher freizugeben.</value>
   </data>
 </root>

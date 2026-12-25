@@ -18,13 +18,15 @@ namespace LibreHardwareMonitor.Avalonia.Monitoring.Services;
 /// <param name="AppName">The display name of the app.</param>
 /// <param name="StartedBy">The name of the other group that started the app. A null value indicates that there is none.</param>
 /// <param name="IsUnityEditor">Whether the process is a Unity editor that can report its unused memory.</param>
+/// <param name="CanRelease">Whether the memory of the process can be released.</param>
 internal sealed record AppIdentity(string GroupKey,
     string GroupName,
     AppGroupKind Kind,
     string AppKey,
     string AppName,
     string StartedBy,
-    bool IsUnityEditor);
+    bool IsUnityEditor,
+    bool CanRelease);
 
 /// <summary>
 /// Decides which group and app a process belongs to.
@@ -131,7 +133,7 @@ internal sealed class AppClassifier
 
         string startedBy = hasAppParent && parent.GroupKey != groupKey ? parent.GroupName : null;
 
-        return new AppIdentity(groupKey, groupName, kind, $"{groupKey}/{appKey}/{startedBy}", appName, startedBy, isUnityEditor);
+        return new AppIdentity(groupKey, groupName, kind, $"{groupKey}/{appKey}/{startedBy}", appName, startedBy, isUnityEditor, kind == AppGroupKind.App && !file.IsProtected);
     }
 
     private static (string Key, string Name, AppGroupKind Kind) FindGroup(string path, ProgramFile file, string program)
@@ -196,7 +198,8 @@ internal sealed class AppClassifier
             file = new ProgramFile(product,
                 Clean(version.FileDescription),
                 company,
-                StartsWith(company, "Microsoft") && product != null && product.Contains("Windows Operating System", StringComparison.OrdinalIgnoreCase));
+                StartsWith(company, "Microsoft") && product != null && product.Contains("Windows Operating System", StringComparison.OrdinalIgnoreCase),
+                OperatingSystem.IsWindows() && GameDetector.IsProtected(path));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
@@ -223,8 +226,8 @@ internal sealed class AppClassifier
     /// <summary>
     /// The version details of a program file.
     /// </summary>
-    private sealed record ProgramFile(string Product, string Description, string Company, bool IsWindows)
+    private sealed record ProgramFile(string Product, string Description, string Company, bool IsWindows, bool IsProtected)
     {
-        public static readonly ProgramFile Unknown = new(null, null, null, false);
+        public static readonly ProgramFile Unknown = new(null, null, null, false, false);
     }
 }

@@ -328,7 +328,7 @@ internal sealed class AppUsageSampler : IDisposable
 
             UsageSum single = new();
             single.Add(process, unused, processor, graphics);
-            entry.Processes.Add(new AppUsageProcess(process.Id, process.Name, single.Build()));
+            entry.Processes.Add(new AppUsageProcess(process.Id, process.Created, process.Name, app.CanRelease, single.Build()));
 
             entry.Sum.Add(process, unused, processor, graphics);
             _sum.Add(process, unused, processor, graphics);

@@ -28,6 +28,9 @@ public sealed class AppUsageRowViewModel : ObservableObject
     private bool _hasUnused;
     private bool _canExpand;
     private bool _isExpanded;
+    private bool _canRelease;
+    private string _releaseName;
+    private string _releaseToolTip;
 
     /// <summary>
     /// Creates a row.
@@ -141,6 +144,30 @@ public sealed class AppUsageRowViewModel : ObservableObject
         private set { SetProperty(ref _isExpanded, value); }
     }
 
+    /// <summary>Gets whether the memory of the row can be released.</summary>
+    public bool CanRelease
+    {
+        get { return _canRelease; }
+        private set { SetProperty(ref _canRelease, value); }
+    }
+
+    /// <summary>Gets the name of the button that releases the memory.</summary>
+    public string ReleaseName
+    {
+        get { return _releaseName; }
+        private set { SetProperty(ref _releaseName, value); }
+    }
+
+    /// <summary>Gets the explanation of the button that releases the memory.</summary>
+    public string ReleaseToolTip
+    {
+        get { return _releaseToolTip; }
+        private set { SetProperty(ref _releaseToolTip, value); }
+    }
+
+    /// <summary>Gets the processes whose memory can be released.</summary>
+    internal IReadOnlyList<AppUsageProcess> ReleasableProcesses { get; private set; } = [];
+
     /// <summary>
     /// Shows new data.
     /// </summary>
@@ -151,6 +178,10 @@ public sealed class AppUsageRowViewModel : ObservableObject
         Color = row.Color;
         CanExpand = row.CanExpand;
         IsExpanded = row.IsExpanded;
+        ReleasableProcesses = row.ReleasableProcesses;
+        CanRelease = ReleasableProcesses.Count > 0;
+        ReleaseName = string.Format(CultureInfo.CurrentCulture, LanguageResources.AppsReleaseNameFormat, Name);
+        ReleaseToolTip = string.Format(CultureInfo.CurrentCulture, LanguageResources.AppsReleaseToolTipFormat, Name);
         Memory = DashboardFormatter.Size(row.Usage.InMemory);
         Unused = DashboardFormatter.Size(row.Usage.Unused);
         HasMuchUnused = row.Usage.Unused > 1024L * 1024 * 1024;
@@ -165,7 +196,16 @@ public sealed class AppUsageRowViewModel : ObservableObject
 /// <summary>
 /// The data for one row of the app breakdown.
 /// </summary>
-internal sealed record AppUsageRow(string Key, int Level, string Name, string Details, string Color, AppUsageValues Usage, bool CanExpand, bool IsExpanded, bool IsShared);
+internal sealed record AppUsageRow(string Key,
+    int Level,
+    string Name,
+    string Details,
+    string Color,
+    AppUsageValues Usage,
+    bool CanExpand,
+    bool IsExpanded,
+    bool IsShared,
+    IReadOnlyList<AppUsageProcess> ReleasableProcesses);
 
 /// <summary>
 /// The breakdown of memory, processor and graphics load by app.
@@ -176,6 +216,17 @@ public sealed class AppUsageViewModel : ObservableObject
     private const string OtherColor = "#5F6A75";
     private const double SmallestShare = 0.004;
     private const string SharedColor = "#7F8993";
+    private const string OtherKey = "other";
+
+    /// <summary>
+    /// The smallest amount that counts as a result.
+    /// </summary>
+    private const long SmallestRelease = 1024 * 1024;
+
+    /// <summary>
+    /// The time after which the result of a release makes room for the explanation again.
+    /// </summary>
+    private static readonly TimeSpan ReleaseTextIsFresh = TimeSpan.FromSeconds(30);
 
     /// <summary>
     /// The colours of well-known apps, so that they stay the same between starts.
@@ -201,6 +252,8 @@ public sealed class AppUsageViewModel : ObservableObject
     private List<string> _order = new();
     private AppUsageSnapshot _latest;
     private string _memoryText;
+    private string _releaseText;
+    private DateTime _released;
     private IReadOnlyList<StackedBarSegment> _segments = Array.Empty<StackedBarSegment>();
 
     /// <summary>
@@ -210,6 +263,7 @@ public sealed class AppUsageViewModel : ObservableObject
     public AppUsageViewModel(int maximumGroups = int.MaxValue)
     {
         _maximumGroups = maximumGroups;
+        ReleaseCommand = new AsyncRelayCommand<AppUsageRowViewModel>(ReleaseAsync);
     }
 
     /// <summary>Gets whether the breakdown is available on this operating system.</summary>
@@ -223,6 +277,16 @@ public sealed class AppUsageViewModel : ObservableObject
     {
         get { return _memoryText; }
         private set { SetProperty(ref _memoryText, value); }
+    }
+
+    /// <summary>Gets the command that releases the memory of a row. Only one release runs at a time.</summary>
+    public IAsyncRelayCommand<AppUsageRowViewModel> ReleaseCommand { get; }
+
+    /// <summary>Gets the result of the last release, or an explanation of what a release does.</summary>
+    public string ReleaseText
+    {
+        get { return _releaseText ?? LanguageResources.AppsReleaseNote; }
+        private set { SetProperty(ref _releaseText, value); }
     }
 
     /// <summary>Gets the parts of the memory bar.</summary>
@@ -247,6 +311,11 @@ public sealed class AppUsageViewModel : ObservableObject
     /// </summary>
     public void Refresh()
     {
+        if (!ReleaseCommand.IsRunning && DateTime.UtcNow - _released > ReleaseTextIsFresh)
+            _releaseText = null;
+
+        OnPropertyChanged(nameof(ReleaseText));
+
         if (_latest == null)
             return;
 
@@ -296,6 +365,26 @@ public sealed class AppUsageViewModel : ObservableObject
         Refresh();
     }
 
+    private async Task ReleaseAsync(AppUsageRowViewModel row)
+    {
+        // The name of an app can end with the number of its processes, which can change until the end.
+        string name = row.Name;
+
+        ReleaseText = string.Format(CultureInfo.CurrentCulture, LanguageResources.AppsReleasingFormat, name);
+
+        MemoryReleaseResult result = await MemoryReleaser.ReleaseAsync(row.ReleasableProcesses);
+        string format = result switch
+        {
+            { Processes: 0, Denied: > 0 } => LanguageResources.AppsReleaseDeniedFormat,
+            { Released: < SmallestRelease } => LanguageResources.AppsReleasedNothingFormat,
+            { Denied: > 0 } => LanguageResources.AppsReleasedPartlyFormat,
+            _ => LanguageResources.AppsReleasedFormat
+        };
+
+        _released = DateTime.UtcNow;
+        ReleaseText = string.Format(CultureInfo.CurrentCulture, format, name, DashboardFormatter.Size(result.Released), result.Denied);
+    }
+
     /// <summary>
     /// Picks the largest groups and sums up the rest.
     /// </summary>
@@ -310,10 +399,10 @@ public sealed class AppUsageViewModel : ObservableObject
 
             // Groups that did not make it become the apps of the last group.
             List<AppUsageEntry> apps = rest
-                .Select(group => new AppUsageEntry("other/" + group.Key, group.Name, null, group.Usage, group.Apps.SelectMany(app => app.Processes).ToList()))
+                .Select(group => new AppUsageEntry($"{OtherKey}/{group.Key}", group.Name, null, group.Usage, group.Apps.SelectMany(app => app.Processes).ToList()))
                 .ToList();
 
-            result.Add((new AppUsageGroup("other", LanguageResources.AppsOther, AppGroupKind.App, Sum(rest), apps), OtherColor));
+            result.Add((new AppUsageGroup(OtherKey, LanguageResources.AppsOther, AppGroupKind.App, Sum(rest), apps), OtherColor));
         }
 
         result.AddRange(_latest.Groups.Where(group => group.Kind == AppGroupKind.Shared).Select(group => (group, SharedColor)));
@@ -364,7 +453,10 @@ public sealed class AppUsageViewModel : ObservableObject
         bool canExpand = group.Apps.Count > 1 || (group.Apps.Count == 1 && group.Apps[0].Processes.Count > 1);
         bool isExpanded = canExpand && _expanded.Contains(group.Key);
 
-        rows.Add(new AppUsageRow(group.Key, 0, group.Name, null, color, group.Usage, canExpand, isExpanded, group.Kind == AppGroupKind.Shared));
+        // The last group holds unrelated apps. Releasing all of them at once would be a surprise.
+        AppUsageProcess[] releasable = group.Key == OtherKey ? [] : group.Apps.SelectMany(app => GetReleasable(app.Processes)).ToArray();
+
+        rows.Add(new AppUsageRow(group.Key, 0, group.Name, null, color, group.Usage, canExpand, isExpanded, group.Kind == AppGroupKind.Shared, releasable));
 
         if (!isExpanded)
             return;
@@ -382,7 +474,8 @@ public sealed class AppUsageViewModel : ObservableObject
                 app.Usage,
                 canExpandApp,
                 isAppExpanded,
-                false));
+                false,
+                GetReleasable(app.Processes)));
 
             if (!isAppExpanded)
                 continue;
@@ -397,10 +490,13 @@ public sealed class AppUsageViewModel : ObservableObject
                     process.Usage,
                     false,
                     false,
-                    false));
+                    false,
+                    GetReleasable([process])));
             }
         }
     }
+
+    private static AppUsageProcess[] GetReleasable(IEnumerable<AppUsageProcess> processes) => processes.Where(process => process.CanRelease).ToArray();
 
     private static AppUsageValues Sum(List<AppUsageGroup> groups)
     {

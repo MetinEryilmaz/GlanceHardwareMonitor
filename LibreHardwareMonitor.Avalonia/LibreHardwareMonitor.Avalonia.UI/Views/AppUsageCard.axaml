@@ -20,20 +20,37 @@
         </Style>
         <!-- A medium card moves the columns closer together. -->
         <Style Selector="views|AppUsageCard.medium TextBlock.cell">
-            <Setter Property="Width" Value="{data:ScaleFontBinding Path=GlobalFontSize, Factor=6.6, Source={x:Static global:Global.FontManager}}"/>
+            <Setter Property="Width" Value="{data:ScaleFontBinding Path=GlobalFontSize, Factor=6.9, Source={x:Static global:Global.FontManager}}"/>
         </Style>
         <Style Selector="views|AppUsageCard.medium TextBlock.load">
             <Setter Property="Width" Value="{data:ScaleFontBinding Path=GlobalFontSize, Factor=5.2, Source={x:Static global:Global.FontManager}}"/>
         </Style>
         <!-- A narrow card gives the names more room and leaves out the least important column. -->
         <Style Selector="views|AppUsageCard.compact TextBlock.cell">
-            <Setter Property="Width" Value="{data:ScaleFontBinding Path=GlobalFontSize, Factor=6, Source={x:Static global:Global.FontManager}}"/>
+            <Setter Property="Width" Value="{data:ScaleFontBinding Path=GlobalFontSize, Factor=6.9, Source={x:Static global:Global.FontManager}}"/>
         </Style>
         <Style Selector="views|AppUsageCard.compact TextBlock.load">
             <Setter Property="Width" Value="{data:ScaleFontBinding Path=GlobalFontSize, Factor=4.2, Source={x:Static global:Global.FontManager}}"/>
         </Style>
         <Style Selector="views|AppUsageCard.compact TextBlock.reserved">
             <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <!-- Keeps the header and all rows in line, also where a row has no button. -->
+        <Style Selector="Panel.action">
+            <Setter Property="Width" Value="{data:ScaleFontBinding Path=GlobalFontSize, Factor=8, Source={x:Static global:Global.FontManager}}"/>
+        </Style>
+        <Style Selector="views|AppUsageCard.compact Panel.action">
+            <Setter Property="Width" Value="{data:ScaleFontBinding Path=GlobalFontSize, Factor=7, Source={x:Static global:Global.FontManager}}"/>
+        </Style>
+        <Style Selector="Button.outline.release">
+            <Setter Property="MinHeight" Value="28"/>
+            <Setter Property="Padding" Value="8,0"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="{data:ScaleFontBinding Path=GlobalFontSize, Factor=1.1, Source={x:Static global:Global.FontManager}}"/>
+        </Style>
+        <Style Selector="Button.outline.release:disabled">
+            <Setter Property="Opacity" Value="0.35"/>
         </Style>
         <Style Selector="StackPanel.cells">
             <Setter Property="Orientation" Value="Horizontal"/>
@@ -47,10 +64,10 @@
             <Setter Property="Margin" Value="72,0,0,0"/>
         </Style>
         <Style Selector="views|AppUsageCard.compact Grid.app">
-            <Setter Property="Margin" Value="28,0,0,0"/>
+            <Setter Property="Margin" Value="24,0,0,0"/>
         </Style>
         <Style Selector="views|AppUsageCard.compact Grid.process">
-            <Setter Property="Margin" Value="44,0,0,0"/>
+            <Setter Property="Margin" Value="36,0,0,0"/>
         </Style>
         <Style Selector="Path.chevron">
             <Setter Property="RenderTransform" Value="none"/>
@@ -76,9 +93,11 @@
                                  Segments="{Binding Segments}"
                                  Track="{DynamicResource AppTrackBrush}"/>
 
+            <TextBlock Classes="body small muted" IsVisible="{Binding IsSupported}" Text="{Binding ReleaseText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+
             <StackPanel IsVisible="{Binding IsSupported}">
                 <Border Padding="0,0,0,7" BorderBrush="{DynamicResource AppTrackBrush}" BorderThickness="0,0,0,1">
-                    <Grid ColumnDefinitions="*,Auto">
+                    <Grid ColumnDefinitions="*,Auto,Auto">
                         <TextBlock Classes="body muted medium" Text="{DynamicResource AppsColumnApp}"/>
                         <StackPanel Classes="cells">
                             <TextBlock Classes="body muted medium cell" Text="{DynamicResource AppsColumnMemory}" ToolTip.Tip="{DynamicResource AppsColumnMemoryToolTip}"/>
@@ -87,36 +106,48 @@
                             <TextBlock Classes="body muted medium cell load" Text="{DynamicResource AppsColumnProcessor}" ToolTip.Tip="{DynamicResource AppsColumnProcessorToolTip}"/>
                             <TextBlock Classes="body muted medium cell load" Text="{DynamicResource AppsColumnGraphics}" ToolTip.Tip="{DynamicResource AppsColumnGraphicsToolTip}"/>
                         </StackPanel>
+                        <Panel Grid.Column="2" Classes="action"/>
                     </Grid>
                 </Border>
 
                 <ItemsControl ItemsSource="{Binding Rows}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:AppUsageRowViewModel">
-                            <Button Classes="row" Command="{Binding ToggleCommand}" ToolTip.Tip="{Binding Name}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding Name}">
-                                <Border Padding="0,9" BorderBrush="{DynamicResource AppLineBrush}" BorderThickness="0,0,0,1">
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <Grid ColumnDefinitions="24,Auto,*" Classes.app="{Binding IsApp}" Classes.process="{Binding IsProcess}">
-                                            <Path Classes="chevron" Classes.open="{Binding IsExpanded}" IsVisible="{Binding CanExpand}"
-                                                  Width="12" Height="12" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                  Data="M4 2 L8 6 L4 10" StrokeThickness="1.75"/>
-                                            <Border Grid.Column="1" Width="10" Height="10" Margin="8,0,0,0" CornerRadius="3" IsVisible="{Binding IsGroup}"
-                                                    Background="{Binding Color, Converter={StaticResource HexBrushConverter}}"/>
-                                            <StackPanel Grid.Column="2" Margin="10,0,8,0" VerticalAlignment="Center">
-                                                <TextBlock Classes="body" Classes.strong="{Binding IsGroup}" Classes.soft="{Binding !IsGroup}" Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
-                                                <TextBlock Classes="body small muted" IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNotNull}}" Text="{Binding Details}" TextTrimming="CharacterEllipsis"/>
+                            <Border BorderBrush="{DynamicResource AppLineBrush}" BorderThickness="0,0,0,1">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Button Classes="row" Command="{Binding ToggleCommand}" ToolTip.Tip="{Binding Name}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding Name}">
+                                        <Grid ColumnDefinitions="*,Auto" Margin="0,9">
+                                            <Grid ColumnDefinitions="24,Auto,*" Classes.app="{Binding IsApp}" Classes.process="{Binding IsProcess}">
+                                                <Path Classes="chevron" Classes.open="{Binding IsExpanded}" IsVisible="{Binding CanExpand}"
+                                                      Width="12" Height="12" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                      Data="M4 2 L8 6 L4 10" StrokeThickness="1.75"/>
+                                                <Border Grid.Column="1" Width="10" Height="10" Margin="8,0,0,0" CornerRadius="3" IsVisible="{Binding IsGroup}"
+                                                        Background="{Binding Color, Converter={StaticResource HexBrushConverter}}"/>
+                                                <StackPanel Grid.Column="2" Margin="10,0,8,0" VerticalAlignment="Center">
+                                                    <TextBlock Classes="body" Classes.strong="{Binding IsGroup}" Classes.soft="{Binding !IsGroup}" Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Classes="body small muted" IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNotNull}}" Text="{Binding Details}" TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <StackPanel Classes="cells">
+                                                <TextBlock Classes="body cell" Classes.strong="{Binding IsGroup}" Classes.soft="{Binding !IsGroup}" Text="{Binding Memory}"/>
+                                                <TextBlock Classes="body cell" Classes.soft="{Binding !IsGroup}" Classes.hot="{Binding HasMuchUnused}" Text="{Binding Unused}"/>
+                                                <TextBlock Classes="body cell reserved" Classes.soft="{Binding !IsGroup}" Text="{Binding Reserved}"/>
+                                                <TextBlock Classes="body cell load" Classes.soft="{Binding !IsGroup}" Text="{Binding Processor}"/>
+                                                <TextBlock Classes="body cell load" Classes.soft="{Binding !IsGroup}" Text="{Binding Graphics}"/>
                                             </StackPanel>
                                         </Grid>
-                                        <StackPanel Classes="cells">
-                                            <TextBlock Classes="body cell" Classes.strong="{Binding IsGroup}" Classes.soft="{Binding !IsGroup}" Text="{Binding Memory}"/>
-                                            <TextBlock Classes="body cell" Classes.soft="{Binding !IsGroup}" Classes.hot="{Binding HasMuchUnused}" Text="{Binding Unused}"/>
-                                            <TextBlock Classes="body cell reserved" Classes.soft="{Binding !IsGroup}" Text="{Binding Reserved}"/>
-                                            <TextBlock Classes="body cell load" Classes.soft="{Binding !IsGroup}" Text="{Binding Processor}"/>
-                                            <TextBlock Classes="body cell load" Classes.soft="{Binding !IsGroup}" Text="{Binding Graphics}"/>
-                                        </StackPanel>
-                                    </Grid>
-                                </Border>
-                            </Button>
+                                    </Button>
+                                    <Panel Grid.Column="1" Classes="action">
+                                        <Button Classes="outline release"
+                                                IsVisible="{Binding CanRelease}"
+                                                Command="{Binding $parent[ItemsControl].((vm:AppUsageViewModel)DataContext).ReleaseCommand}"
+                                                CommandParameter="{Binding}"
+                                                Content="{DynamicResource AppsRelease}"
+                                                ToolTip.Tip="{Binding ReleaseToolTip}"
+                                                AutomationProperties.Name="{Binding ReleaseName}"/>
+                                    </Panel>
+                                </Grid>
+                            </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>

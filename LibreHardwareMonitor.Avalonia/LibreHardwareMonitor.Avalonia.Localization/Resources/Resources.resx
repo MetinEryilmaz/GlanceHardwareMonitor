@@ -695,7 +695,7 @@
     <value>started by {0}</value>
   </data>
   <data name="AppsProcessFormat" xml:space="preserve">
-    <value>{0}, process {1}</value>
+    <value>{1}: {0}</value>
   </data>
   <data name="AppsUnavailable" xml:space="preserve">
     <value>The app breakdown is only available on Windows.</value>
@@ -1002,5 +1002,32 @@
   </data>
   <data name="ItemsBar" xml:space="preserve">
     <value>Bar</value>
+  </data>
+  <data name="AppsRelease" xml:space="preserve">
+    <value>Release</value>
+  </data>
+  <data name="AppsReleaseNameFormat" xml:space="preserve">
+    <value>Release memory: {0}</value>
+  </data>
+  <data name="AppsReleaseToolTipFormat" xml:space="preserve">
+    <value>Takes back the RAM that {0} does not need right now. Windows can keep part of it compressed. The app can be slower for a moment.</value>
+  </data>
+  <data name="AppsReleaseNote" xml:space="preserve">
+    <value>Release takes back RAM that an app does not need right now. Windows can keep part of it compressed.</value>
+  </data>
+  <data name="AppsReleasingFormat" xml:space="preserve">
+    <value>Releasing memory: {0}…</value>
+  </data>
+  <data name="AppsReleasedFormat" xml:space="preserve">
+    <value>{0}: {1} released.</value>
+  </data>
+  <data name="AppsReleasedPartlyFormat" xml:space="preserve">
+    <value>{0}: {1} released. Windows protects {2} of its processes.</value>
+  </data>
+  <data name="AppsReleasedNothingFormat" xml:space="preserve">
+    <value>{0}: nothing to release.</value>
+  </data>
+  <data name="AppsReleaseDeniedFormat" xml:space="preserve">
+    <value>{0}: Windows does not allow this app to release the memory.</value>
   </data>
 </root>
