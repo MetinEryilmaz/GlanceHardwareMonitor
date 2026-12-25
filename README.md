@@ -29,9 +29,21 @@ You can read information from devices such as:
 
 ## Where can I download it?
 **Glance Hardware Monitor:** download `GlanceHardwareMonitor.exe` for 64-bit Windows [here](https://github.com/MetinEryilmaz/GlanceHardwareMonitor/releases).
-It is a test version. It needs no installation; put it in its own folder, because it saves its settings next to itself.
+It is a test version. There is no installer: put the exe anywhere you like and start it.
 
 **The original:** download the latest release of LibreHardwareMonitor [here](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases).
+
+### Where are my settings?
+Glance Hardware Monitor saves its settings in this file:
+```
+%USERPROFILE%\AppData\LocalLow\GlanceHardwareMonitor\settings.json
+```
+To open the folder, press <kbd>Win</kbd> + <kbd>R</kbd>, paste `%USERPROFILE%\AppData\LocalLow\GlanceHardwareMonitor` and press <kbd>Enter</kbd>.
+
+- **Moving the app:** you can put the exe anywhere, your settings stay. If "Start at sign-in" is on, turn it off and on again after moving it, because Windows remembers the old place.
+- **Updating from test version 1, 2 or 3:** these versions saved `settings.json` next to the exe. Put the new exe in the same folder. On its first start it moves the file to the new place.
+- **If both files exist,** the one in `LocalLow` is used and the other one is left alone.
+- **Resetting everything:** exit the app from its system tray icon and delete the file.
 
 ### Nightly builds of the original
 If you have a **GitHub** account, you can download nightly builds [here](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/actions).

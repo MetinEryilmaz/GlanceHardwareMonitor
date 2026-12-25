@@ -1,5 +1,6 @@
 ﻿// SPDX-License-Identifier: MPL-2.0
 
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
@@ -29,13 +30,26 @@ public sealed class AppSettingsStore
     private readonly string _path;
 
     /// <summary>
+    /// The settings file of earlier versions beside the application. Null if it is the current file or a path was supplied.
+    /// </summary>
+    private readonly string _earlierPath;
+
+    /// <summary>
     /// Creates a store for the specified settings file.
     /// </summary>
-    /// <param name="path">The settings file path. A null value selects settings.json in the application base directory.</param>
+    /// <param name="path">The settings file path. A null value selects the settings file of the current user.</param>
     /// <exception cref="ArgumentException">The supplied path is invalid.</exception>
     public AppSettingsStore(string path = null)
     {
-        _path = Path.GetFullPath(path ?? Path.Combine(AppContext.BaseDirectory, "settings.json"));
+        string besideApplication = Path.Combine(AppContext.BaseDirectory, "settings.json");
+
+        if (path == null && OperatingSystem.IsWindows())
+        {
+            path = Path.Combine(GetLocalLowFolder(), "GlanceHardwareMonitor", "settings.json");
+            _earlierPath = besideApplication;
+        }
+
+        _path = Path.GetFullPath(path ?? besideApplication);
     }
 
     /// <summary>
@@ -44,9 +58,11 @@ public sealed class AppSettingsStore
     /// <returns>The settings from the file. Returns defaults if the file cannot be read as settings.</returns>
     public AppSettings Load()
     {
+        string path = TakeOverEarlierFile() ? _path : _earlierPath;
+
         try
         {
-            using FileStream stream = new(_path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+            using FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
             using JsonDocument document = JsonDocument.Parse(stream);
 
             if (document.RootElement.ValueKind != JsonValueKind.Object)
@@ -63,6 +79,61 @@ public sealed class AppSettingsStore
             return new();
         }
     }
+
+    /// <summary>
+    /// Moves the settings file of an earlier version to its new place, unless there is a file already.
+    /// </summary>
+    /// <returns>False if the earlier file must be read where it is, because it could not be copied.</returns>
+    private bool TakeOverEarlierFile()
+    {
+        if (_earlierPath == null || File.Exists(_path) || !File.Exists(_earlierPath))
+            return true;
+
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(_path));
+            File.Copy(_earlierPath, _path);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            return File.Exists(_path);
+        }
+
+        try
+        {
+            File.Delete(_earlierPath);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // The copy is used from now on. The earlier file may stay.
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the LocalLow folder of the current user, which .NET has no name for.
+    /// </summary>
+    /// <returns>The absolute folder path.</returns>
+    private static string GetLocalLowFolder()
+    {
+        Guid localLow = new("A520A1A4-1780-4FF6-BD18-167343C5AF16");
+        int result = SHGetKnownFolderPath(ref localLow, 0, IntPtr.Zero, out IntPtr text);
+
+        try
+        {
+            return result == 0
+                ? Marshal.PtrToStringUni(text)
+                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "AppData", "LocalLow");
+        }
+        finally
+        {
+            Marshal.FreeCoTaskMem(text);
+        }
+    }
+
+    [DllImport("shell32.dll")]
+    private static extern int SHGetKnownFolderPath(ref Guid folder, uint flags, IntPtr token, out IntPtr path);
 
     /// <summary>
     /// Saves the settings to a temporary file and replaces the settings file with it.
