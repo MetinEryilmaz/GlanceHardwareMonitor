@@ -1,170 +1,76 @@
-﻿# Glance Hardware Monitor
-[![GitHub license](https://img.shields.io/github/license/LibreHardwareMonitor/LibreHardwareMonitor?label=License)](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/blob/master/LICENSE)
+﻿# <img src="LibreHardwareMonitor.Avalonia/LibreHardwareMonitor.Avalonia.UI/Assets/Brand/logo.png" alt="" width="48" align="top"> Glance Hardware Monitor
 
-[![NuGet](https://img.shields.io/nuget/v/LibreHardwareMonitorLib?label=NuGet&logo=nuget&logoColor=white)](https://www.nuget.org/packages/LibreHardwareMonitorLib/)
-[![NuGet (Prerelases)](https://img.shields.io/nuget/vpre/LibreHardwareMonitorLib?label=NuGet-Prerelease&logo=nuget&logoColor=white)](https://www.nuget.org/packages/LibreHardwareMonitorLib/)
-[![Downloads](https://img.shields.io/nuget/dt/LibreHardwareMonitorLib?label=Downloads&logo=nuget&logoColor=white)](https://www.nuget.org/packages/LibreHardwareMonitorLib/)
+See what your PC is doing at a glance: temperatures, load, clock speeds, fans, memory, drives and network,
+in a dashboard, on your desktop, on the taskbar or on top of a game.
 
-Libre Hardware Monitor is free software that can monitor the temperature sensors, fan speeds, voltages, load and clock speeds of your computer. 
+**[Download for Windows](https://github.com/MetinEryilmaz/GlanceHardwareMonitor/releases/latest/download/GlanceHardwareMonitor.exe)** (64-bit, one file, nothing to install) · [All versions](https://github.com/MetinEryilmaz/GlanceHardwareMonitor/releases)
 
-> [!NOTE]
-> Glance Hardware Monitor is a fork of [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) with a new interface for the Avalonia application:
-> a dashboard, memory use by app, themes, an overlay, desktop widgets and a small display on the Windows taskbar.
-> It is not made or supported by the LibreHardwareMonitor team.
+![The dashboard with processor, graphics card, apps, temperatures, drives and network](docs/images/dashboard.png)
 
-## What's included?
-| Name| Build Status |
-| --- | --- |
-| **LibreHardwareMonitorLib** <br /> Library that allows you to use all features in your own application | [![Build status](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/actions/workflows/master.yml/badge.svg)](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/actions) |
-| **LibreHardwareMonitor.Windows.Forms** <br /> Windows Forms based application that presents all data in a graphical interface | [![Build status](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/actions/workflows/master.yml/badge.svg)](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/actions) |
-| **LibreHardwareMonitor.Avalonia** <br /> Avalonia based application that presents all data in a graphical interface <br/> _In development, not recommended yet_ | [![Build status](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/actions/workflows/master.yml/badge.svg)](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/actions) |
+## Features
 
-## What can it do?
-You can read information from devices such as:
-- Motherboards
+### Overlay
+![The overlay with FPS, processor, graphics card, VRAM, RAM, storage and network](docs/images/overlay.png)
+
+- Opens by itself when a game starts, or any time with <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd>
+- Shows FPS without loading anything into the game
+- Goes on any display and in any corner, with its own size and transparency
+
+### Desktop widgets
+![Widgets for processor, RAM, graphics card, VRAM, storage and network on the desktop](docs/images/widgets.png)
+
+- Drag them where you want them, and keep them above other windows if you like
+- They open again when the app starts
+
+### Taskbar display
+![Two rows of small readings on the taskbar](docs/images/taskbar.png)
+
+- Two rows of live readings at the left end of the Windows taskbar
+- Clicks go through it, and you can move it aside for the Windows widgets button
+
+### What is using your PC
+![A list of apps with their RAM, processor and graphics use](docs/images/apps.png)
+
+- RAM, processor and graphics use for each app, with all its processes in one group
+- **Release** takes back RAM that an app does not need right now
+
+### Themes
+![Five themes: modern dark, classic dark, classic black, modern light and same as Windows](docs/images/themes.png)
+
+### Make it yours
+- Overlay and widgets come in three detail levels: compact, standard and detailed
+- Choose which parts and readings you see, and in which order
+- Label parts with names, icons or your devices, such as "RTX 3080"
+- Keep the app in the system tray and start it when you sign in
+- Use it in English or German
+
+<sub>The pictures show example values.</sub>
+
+## What can it read?
 - Intel and AMD processors
 - NVIDIA, AMD and Intel graphics cards
-- HDD, SSD and NVMe hard drives
+- Motherboards, with their temperatures, voltages and fans
+- HDD, SSD and NVMe drives
 - Network cards
 
-## Where can I download it?
-**Glance Hardware Monitor:** download `GlanceHardwareMonitor.exe` for 64-bit Windows [here](https://github.com/MetinEryilmaz/GlanceHardwareMonitor/releases).
-It is a test version. There is no installer: put the exe anywhere you like and start it.
-
-**The original:** download the latest release of LibreHardwareMonitor [here](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases).
+## Good to know
+- **Windows warns about the file:** it is not signed, so Windows may say that the publisher is unknown.
+- **No processor temperature:** it needs administrator rights. Click **Restart as administrator** in the app. It then loads the sensor driver that comes with it (HAWK).
+- **FPS shows `--`:** no game is running, or the game does not allow the reading.
+- **The game covers the overlay:** switch the game from exclusive fullscreen to a borderless window.
 
 ### Where are my settings?
-Glance Hardware Monitor saves its settings in this file:
 ```
 %USERPROFILE%\AppData\LocalLow\GlanceHardwareMonitor\settings.json
 ```
-To open the folder, press <kbd>Win</kbd> + <kbd>R</kbd>, paste `%USERPROFILE%\AppData\LocalLow\GlanceHardwareMonitor` and press <kbd>Enter</kbd>.
-
-- **Moving the app:** you can put the exe anywhere, your settings stay. If "Start at sign-in" is on, turn it off and on again after moving it, because Windows remembers the old place.
-- **Updating from test version 1, 2 or 3:** these versions saved `settings.json` next to the exe. Put the new exe in the same folder. On its first start it moves the file to the new place.
-- **If both files exist,** the one in `LocalLow` is used and the other one is left alone.
+- **Moving the app:** your settings stay. If "Start at sign-in" is on, turn it off and on again, because Windows remembers the old place.
+- **Updating from version 1, 2 or 3:** put the new exe into the folder of the old one. On its first start it moves your settings to the new place.
 - **Resetting everything:** exit the app from its system tray icon and delete the file.
 
-### Nightly builds of the original
-If you have a **GitHub** account, you can download nightly builds [here](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/actions).
+Found a problem? [Report it here](https://github.com/MetinEryilmaz/GlanceHardwareMonitor/issues).
 
-Otherwise, you can download the *latest* nightly build
-[here (Windows.Forms)](https://nightly.link/LibreHardwareMonitor/LibreHardwareMonitor/workflows/master/master/LibreHardwareMonitor.Windows.Forms.zip)
-or [here (Avalonia)](https://nightly.link/LibreHardwareMonitor/LibreHardwareMonitor/workflows/master/master/LibreHardwareMonitor.Avalonia%20%28win-x64%29.zip).
+## Credits and license
+Glance Hardware Monitor is a fork of [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor), which reads the sensors. Thanks to everyone who works on it.
+The fork is independent: it is not made or supported by the LibreHardwareMonitor team.
 
-## How can I help improve it?
-**Sensors and readings** come from [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor), and its team welcomes feedback and contributions.
-Many motherboard manufacturers do things a bit differently. If a reading is wrong, check whether the original application shows the same.
-If it does, create an [issue](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/issues) or a pull request there.
-
-**The new interface** belongs to this fork. Please report problems with it and suggestions [here](https://github.com/MetinEryilmaz/GlanceHardwareMonitor/issues),
-not to the LibreHardwareMonitor team.
-
-### Which .NET versions are supported?
-
-| Target | Library | Windows.Forms | Avalonia |
-| --- | --- | --- | --- |
-| .NET Framework 4.7.2 | ✅ | ✅ | ❌ |
-| .NET Framework 4.8.1 | ✅ | ✅ | ❌ |
-| .NET Standard 2.0 | ✅ | ✅ | ❌ |
-| .NET 10 | ✅ | ✅ | ✅ |
-| .NET 11 | ✅ | ❌ | ❌ |
-
-## Developer information
-**Integrate the library in own application**
-1. Add the [LibreHardwareMonitorLib](https://www.nuget.org/packages/LibreHardwareMonitorLib/) NuGet package to your application.
-2. Use the sample code below.
-
-**Sample code**
-```c#
-Computer computer = new Computer
-{
-    IsCpuEnabled = true,
-    IsGpuEnabled = true,
-    IsMemoryEnabled = true,
-    IsMotherboardEnabled = true,
-    IsControllerEnabled = true,
-    IsNetworkEnabled = true,
-    IsStorageEnabled = true,
-    IsPowerMonitorEnabled = true,
-};
-
-computer.Open();
-computer.Accept(new UpdateVisitor());
-
-foreach (IHardware hardware in computer.Hardware)
-{
-    Console.WriteLine("Hardware: {0}", hardware.Name);
-    
-    foreach (IHardware subhardware in hardware.SubHardware)
-    {
-        Console.WriteLine("\tSubhardware: {0}", subhardware.Name);
-        
-        foreach (ISensor sensor in subhardware.Sensors)
-            Console.WriteLine("\t\tSensor: {0}, value: {1}", sensor.Name, sensor.Value);
-    }
-
-    foreach (ISensor sensor in hardware.Sensors)
-        Console.WriteLine("\tSensor: {0}, value: {1}", sensor.Name, sensor.Value);
-}
-
-computer.Close();
-
-public class UpdateVisitor : IVisitor
-{
-    public void VisitComputer(IComputer computer) => computer.Traverse(this);
-
-    public void VisitHardware(IHardware hardware)
-    {
-        hardware.Update();
-        foreach (IHardware subHardware in hardware.SubHardware)
-            subHardware.Accept(this);
-    }
-
-    public void VisitSensor(ISensor sensor) { }
-
-    public void VisitParameter(IParameter parameter) { }
-}
-```
-
-**Administrator rights**
-
-Some sensors require administrator privileges to access the data. Restart your IDE with admin privileges,
-or add an [app.manifest](https://learn.microsoft.com/en-us/windows/win32/sbscs/application-manifests) file
-to your project with requestedExecutionLevel on requireAdministrator.
-
-### Used kernel drivers
-
-- **HAWK** comes with the fully portable [BlackSharp.Driver](https://github.com/Blacktempel/BlackSharp.Driver)
-  on Windows and Linux, with optional DKMS modules on Linux.
-- **PawnIO** provides hardware access on Windows through the [PawnIO driver](https://github.com/namazso/PawnIO)
-  and its [modules.](https://github.com/namazso/PawnIO.Modules)
-  The Windows.Forms app includes a PawnIO driver installer.
-
-In WinForms, select the driver under **Options → Hardware Driver**.
-
-Applications using the library can set
-`HardwareDriver.Kind` to `HardwareDriverKind.Hawk` or `HardwareDriverKind.PawnIo` before calling `Computer.Open()`.
-Both types are in the `LibreHardwareMonitor.KernelDriver` namespace.
-
-Close all open computer sessions before changing the selected driver or calling `HardwareDriver.Close()`.
-
-## Warning
-
-> [!WARNING]
-> The LibreHardwareMonitor team is **not affiliated** with `librehardwaremonitor.com`, and neither is this fork.<br>
-> For your safety, please avoid using that site.
-
-## Acknowledgements
-
-Many thanks to the LibreHardwareMonitor team and all contributors listed below. This fork is built on their work.
-The original project also thanks JetBrains for providing tooling.
-
-<a href="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=LibreHardwareMonitor/LibreHardwareMonitor" />
-</a>
-
-## License
-Glance Hardware Monitor is free and open source software licensed under MPL 2.0, like LibreHardwareMonitor.
-Some parts of LibreHardwareMonitor are licensed under different terms, see
-[THIRD-PARTY-LICENSES](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/blob/master/THIRD-PARTY-NOTICES.txt).
+It is free and open source under the [MPL 2.0](LICENSE). Some included parts have their own licenses, see [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES.txt).
