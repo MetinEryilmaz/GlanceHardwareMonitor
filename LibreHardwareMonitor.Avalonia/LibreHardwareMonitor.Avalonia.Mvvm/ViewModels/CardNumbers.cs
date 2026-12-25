@@ -12,9 +12,8 @@ namespace LibreHardwareMonitor.Avalonia.Mvvm.ViewModels;
 /// <param name="Text">The text. A null value leaves the place empty.</param>
 /// <param name="Color">The colour as a hexadecimal value.</param>
 /// <param name="IsTemperature">Whether it is the temperature of the part. It stays at the left.</param>
-/// <param name="HasArrow">Whether the text starts with an arrow.</param>
 /// <param name="Label">The name in front of the reading in the rows of a detailed card.</param>
-public sealed record CardNumber(string Text, string Color, bool IsTemperature = false, bool HasArrow = false, string Label = null)
+public sealed record CardNumber(string Text, string Color, bool IsTemperature = false, string Label = null)
 {
     /// <summary>
     /// A place without a number.
@@ -95,14 +94,10 @@ public sealed class PartCardPair : ObservableObject
     /// </summary>
     /// <param name="upper">The upper part.</param>
     /// <param name="lower">The lower part. A null value indicates that there is none.</param>
-    /// <param name="hasUpperLabel">Whether the upper part has a label.</param>
-    /// <param name="hasLowerLabel">Whether the lower part has a label.</param>
-    internal PartCardPair(PartCardViewModel upper, PartCardViewModel lower, bool hasUpperLabel, bool hasLowerLabel)
+    internal PartCardPair(PartCardViewModel upper, PartCardViewModel lower)
     {
         Upper = upper;
         Lower = lower;
-        HasUpperLabel = hasUpperLabel;
-        HasLowerLabel = hasLowerLabel;
     }
 
     /// <summary>Gets the upper part.</summary>
@@ -112,13 +107,25 @@ public sealed class PartCardPair : ObservableObject
     public PartCardViewModel Lower { get; }
 
     /// <summary>Gets whether the upper part has a label.</summary>
-    public bool HasUpperLabel { get; }
+    public bool HasUpperLabel { get; internal init; }
 
     /// <summary>Gets whether the lower part has a label.</summary>
-    public bool HasLowerLabel { get; }
+    public bool HasLowerLabel { get; internal init; }
 
     /// <summary>Gets whether one of the parts has a label.</summary>
     public bool HasLabels => HasUpperLabel || HasLowerLabel;
+
+    /// <summary>Gets whether the upper part has a small graph.</summary>
+    public bool HasUpperGraph { get; internal init; }
+
+    /// <summary>Gets whether the lower part has a small graph.</summary>
+    public bool HasLowerGraph { get; internal init; }
+
+    /// <summary>Gets whether one of the parts has a small graph.</summary>
+    public bool HasGraphs => HasUpperGraph || HasLowerGraph;
+
+    /// <summary>Gets whether a line separates the parts from the ones on their left.</summary>
+    public bool HasSeparator { get; internal init; }
 
     /// <summary>Gets the numbers from left to right.</summary>
     public IReadOnlyList<TaskbarColumn> Columns

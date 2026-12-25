@@ -8,6 +8,12 @@
              xmlns:vm="using:LibreHardwareMonitor.Avalonia.Mvvm.ViewModels"
              x:Name="Page"
              x:DataType="vm:TaskbarViewModel">
+    <UserControl.Styles>
+        <Style Selector="StackPanel.details:disabled, ToggleButton.switch:disabled">
+            <Setter Property="Opacity" Value="0.4"/>
+        </Style>
+    </UserControl.Styles>
+
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="28,24,28,28" Spacing="16">
             <DockPanel>
@@ -57,6 +63,14 @@
                         </StackPanel>
                         <StackPanel Spacing="4">
                             <DockPanel>
+                                <TextBlock Classes="body strong" DockPanel.Dock="Right" Text="{Binding VerticalOffsetText}"/>
+                                <TextBlock Classes="body" Text="{DynamicResource TaskbarVertical}"/>
+                            </DockPanel>
+                            <Slider Minimum="{Binding MinimumVerticalOffset}" Maximum="{Binding MaximumVerticalOffset}" TickFrequency="1" SmallChange="1" LargeChange="4" IsSnapToTickEnabled="True"
+                                    Value="{Binding VerticalOffset}" AutomationProperties.Name="{DynamicResource TaskbarVertical}"/>
+                        </StackPanel>
+                        <StackPanel Spacing="4">
+                            <DockPanel>
                                 <TextBlock Classes="body strong" DockPanel.Dock="Right" Text="{Binding SpacingText}"/>
                                 <TextBlock Classes="body" Text="{DynamicResource TaskbarSpacing}"/>
                             </DockPanel>
@@ -75,6 +89,98 @@
                 </Border>
                 <views:NumberOptions/>
             </controls:TwoColumnPanel>
+
+            <controls:TwoColumnPanel>
+                <Border Classes="card">
+                    <StackPanel Spacing="18">
+                        <TextBlock Classes="body title" Text="{DynamicResource TaskbarShape}"/>
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="body" Text="{DynamicResource TaskbarRows}"/>
+                            <ItemsControl Classes="segments" HorizontalAlignment="Left" ItemsSource="{Binding RowChoices}" AutomationProperties.Name="{DynamicResource TaskbarRows}"/>
+                        </StackPanel>
+                        <ToggleButton Classes="switch" HorizontalAlignment="Stretch" IsChecked="{Binding HasSeparators}" AutomationProperties.Name="{DynamicResource TaskbarSeparators}">
+                            <TextBlock Classes="body" Text="{DynamicResource TaskbarSeparators}"/>
+                        </ToggleButton>
+                        <ToggleButton Classes="switch" HorizontalAlignment="Stretch" IsChecked="{Binding HasRowSeparator}" IsEnabled="{Binding HasTwoRows}" AutomationProperties.Name="{DynamicResource TaskbarRowSeparator}">
+                            <TextBlock Classes="body" Text="{DynamicResource TaskbarRowSeparator}"/>
+                        </ToggleButton>
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="body" Text="{DynamicResource TaskbarGraphs}"/>
+                            <ItemsControl Classes="segments" HorizontalAlignment="Left" ItemsSource="{Binding GraphChoices}" AutomationProperties.Name="{DynamicResource TaskbarGraphs}"/>
+                        </StackPanel>
+                        <TextBlock Classes="body small muted" Margin="0,-10,0,0" Text="{DynamicResource TaskbarGraphsNote}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+                <Border Classes="card">
+                    <StackPanel Spacing="18">
+                        <TextBlock Classes="body title" Text="{DynamicResource TaskbarBackground}"/>
+                        <ItemsControl Classes="segments" HorizontalAlignment="Left" ItemsSource="{Binding BackgroundChoices}" AutomationProperties.Name="{DynamicResource TaskbarBackground}"/>
+                        <StackPanel Classes="details" Spacing="18" IsEnabled="{Binding HasSolidBackground}">
+                            <StackPanel Spacing="4">
+                                <DockPanel>
+                                    <TextBlock Classes="body strong" DockPanel.Dock="Right" Text="{Binding TransparencyText}"/>
+                                    <TextBlock Classes="body" Text="{DynamicResource OverlayTransparency}"/>
+                                </DockPanel>
+                                <Slider Minimum="0" Maximum="90" TickFrequency="5" SmallChange="5" LargeChange="10" IsSnapToTickEnabled="True"
+                                        Value="{Binding Transparency}" AutomationProperties.Name="{DynamicResource OverlayTransparency}"/>
+                            </StackPanel>
+                            <StackPanel Spacing="4">
+                                <DockPanel>
+                                    <TextBlock Classes="body strong" DockPanel.Dock="Right" Text="{Binding CornerRadiusText}"/>
+                                    <TextBlock Classes="body" Text="{DynamicResource TaskbarCorners}"/>
+                                </DockPanel>
+                                <Slider Minimum="0" Maximum="{Binding MaximumCornerRadius}" TickFrequency="1" SmallChange="1" LargeChange="4" IsSnapToTickEnabled="True"
+                                        Value="{Binding CornerRadius}" AutomationProperties.Name="{DynamicResource TaskbarCorners}"/>
+                            </StackPanel>
+                            <StackPanel Spacing="8">
+                                <TextBlock Classes="body strong" Margin="0,0,0,4" Text="{DynamicResource TaskbarBackgroundSpace}"/>
+                                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="24" RowSpacing="8">
+                                    <StackPanel Spacing="4">
+                                        <DockPanel>
+                                            <TextBlock Classes="body strong" DockPanel.Dock="Right" Text="{Binding BackgroundTopText}"/>
+                                            <TextBlock Classes="body" Text="{DynamicResource TaskbarBackgroundTop}"/>
+                                        </DockPanel>
+                                        <Slider Minimum="0" Maximum="{Binding MaximumBackgroundHeight}" TickFrequency="1" SmallChange="1" LargeChange="4" IsSnapToTickEnabled="True"
+                                                Value="{Binding BackgroundTop}" AutomationProperties.Name="{DynamicResource TaskbarBackgroundTop}"/>
+                                    </StackPanel>
+                                    <StackPanel Spacing="4" Grid.Column="1">
+                                        <DockPanel>
+                                            <TextBlock Classes="body strong" DockPanel.Dock="Right" Text="{Binding BackgroundBottomText}"/>
+                                            <TextBlock Classes="body" Text="{DynamicResource TaskbarBackgroundBottom}"/>
+                                        </DockPanel>
+                                        <Slider Minimum="0" Maximum="{Binding MaximumBackgroundHeight}" TickFrequency="1" SmallChange="1" LargeChange="4" IsSnapToTickEnabled="True"
+                                                Value="{Binding BackgroundBottom}" AutomationProperties.Name="{DynamicResource TaskbarBackgroundBottom}"/>
+                                    </StackPanel>
+                                    <StackPanel Spacing="4" Grid.Row="1">
+                                        <DockPanel>
+                                            <TextBlock Classes="body strong" DockPanel.Dock="Right" Text="{Binding BackgroundLeftText}"/>
+                                            <TextBlock Classes="body" Text="{DynamicResource TaskbarBackgroundLeft}"/>
+                                        </DockPanel>
+                                        <Slider Minimum="0" Maximum="{Binding MaximumBackgroundWidth}" TickFrequency="1" SmallChange="1" LargeChange="4" IsSnapToTickEnabled="True"
+                                                Value="{Binding BackgroundLeft}" AutomationProperties.Name="{DynamicResource TaskbarBackgroundLeft}"/>
+                                    </StackPanel>
+                                    <StackPanel Spacing="4" Grid.Row="1" Grid.Column="1">
+                                        <DockPanel>
+                                            <TextBlock Classes="body strong" DockPanel.Dock="Right" Text="{Binding BackgroundRightText}"/>
+                                            <TextBlock Classes="body" Text="{DynamicResource TaskbarBackgroundRight}"/>
+                                        </DockPanel>
+                                        <Slider Minimum="0" Maximum="{Binding MaximumBackgroundWidth}" TickFrequency="1" SmallChange="1" LargeChange="4" IsSnapToTickEnabled="True"
+                                                Value="{Binding BackgroundRight}" AutomationProperties.Name="{DynamicResource TaskbarBackgroundRight}"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Classes="body small muted" Text="{DynamicResource TaskbarBackgroundNote}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </controls:TwoColumnPanel>
+
+            <controls:TwoColumnPanel>
+                <views:FontOptions/>
+                <views:ColorOptions/>
+            </controls:TwoColumnPanel>
+
+            <views:HeatOptions/>
 
             <views:ItemOptions/>
         </StackPanel>

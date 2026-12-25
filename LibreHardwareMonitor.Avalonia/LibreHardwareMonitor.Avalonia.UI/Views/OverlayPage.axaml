@@ -109,6 +109,13 @@
                 <views:NumberOptions/>
             </controls:TwoColumnPanel>
 
+            <controls:TwoColumnPanel>
+                <views:FontOptions/>
+                <views:ColorOptions/>
+            </controls:TwoColumnPanel>
+
+            <views:HeatOptions/>
+
             <views:ItemOptions/>
         </StackPanel>
     </ScrollViewer>

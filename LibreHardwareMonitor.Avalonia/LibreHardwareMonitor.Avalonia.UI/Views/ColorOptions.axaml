@@ -1,0 +1,41 @@
+﻿<!-- SPDX-License-Identifier: MPL-2.0 -->
+
+<UserControl x:Class="LibreHardwareMonitor.Avalonia.UI.Views.ColorOptions"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:LibreHardwareMonitor.Avalonia.UI.Views"
+             xmlns:vm="using:LibreHardwareMonitor.Avalonia.Mvvm.ViewModels"
+             x:DataType="vm:CardSurfaceViewModel">
+    <Border Classes="card">
+        <StackPanel Spacing="18">
+            <TextBlock Classes="body title" Text="{DynamicResource StyleColors}"/>
+            <StackPanel Spacing="8">
+                <TextBlock Classes="body" Text="{DynamicResource StyleColorSet}"/>
+                <ItemsControl Classes="segments" HorizontalAlignment="Left" ItemsSource="{Binding ColorSets}" AutomationProperties.Name="{DynamicResource StyleColorSet}"/>
+            </StackPanel>
+            <StackPanel Spacing="8">
+                <TextBlock Classes="body" Text="{DynamicResource StyleSingleColors}"/>
+                <ItemsControl ItemsSource="{Binding Colors}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel ItemSpacing="8" LineSpacing="8"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CardColorViewModel">
+                            <views:ColorButton/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+            <StackPanel Spacing="8">
+                <TextBlock Classes="body" Text="{DynamicResource StyleNumbers}"/>
+                <ItemsControl Classes="segments" HorizontalAlignment="Left" ItemsSource="{Binding NumberColors}" AutomationProperties.Name="{DynamicResource StyleNumbers}"/>
+            </StackPanel>
+            <StackPanel Spacing="8">
+                <TextBlock Classes="body small muted" Text="{DynamicResource StyleShareNote}" TextWrapping="Wrap"/>
+                <Button Classes="outline" Command="{Binding ShareStyleCommand}" Content="{Binding ShareStyleText}"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

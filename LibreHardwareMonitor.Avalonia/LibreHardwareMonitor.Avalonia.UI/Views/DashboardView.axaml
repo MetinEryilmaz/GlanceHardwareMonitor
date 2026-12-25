@@ -40,11 +40,12 @@
     <ScrollViewer HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="28,24,28,28" Spacing="16">
             <DockPanel>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                <TextBlock Classes="body page" DockPanel.Dock="Left" VerticalAlignment="Top" MinHeight="44" Padding="0,6,16,0" Text="{DynamicResource NavDashboard}"/>
+                <WrapPanel HorizontalAlignment="Right" ItemsAlignment="End" ItemSpacing="8" LineSpacing="8">
+                    <views:AdministratorButton IsVisible="{Binding CanRestartAsAdministrator}"/>
                     <Button Classes="outline" Command="{Binding ResetMinMaxCommand}" Content="{DynamicResource DashboardResetMinMax}"/>
                     <Button Classes="primary" Command="{Binding Overlay.ToggleCommand}" Content="{Binding Overlay.ToggleText}"/>
-                </StackPanel>
-                <TextBlock Classes="body page" Text="{DynamicResource NavDashboard}"/>
+                </WrapPanel>
             </DockPanel>
 
             <controls:TwoColumnPanel>
@@ -77,10 +78,7 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                             <TextBlock Classes="body small muted" IsVisible="{Binding Dashboard.HasMissingTemperatures}" Text="{DynamicResource TemperaturesMissingNote}" TextWrapping="Wrap"/>
-                            <StackPanel Spacing="10" IsVisible="{Binding NeedsAdministrator}">
-                                <TextBlock Classes="body small muted" Text="{DynamicResource SensorAccessNote}" TextWrapping="Wrap"/>
-                                <Button Classes="outline" Command="{Binding RestartAsAdministratorCommand}" Content="{DynamicResource SensorAccessRestart}"/>
-                            </StackPanel>
+                            <TextBlock Classes="body small muted" IsVisible="{Binding NeedsAdministrator}" Text="{DynamicResource SensorAccessNote}" TextWrapping="Wrap"/>
                             <TextBlock Classes="body small hot" IsVisible="{Binding IsSensorDriverMissing}" Text="{DynamicResource SensorDriverMissingNote}" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>

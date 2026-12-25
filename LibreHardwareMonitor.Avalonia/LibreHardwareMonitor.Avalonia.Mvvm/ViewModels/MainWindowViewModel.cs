@@ -2,6 +2,7 @@
 
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Reflection;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LibreHardwareMonitor.Avalonia.Localization.Services;
@@ -77,6 +78,17 @@ public sealed class MainWindowViewModel : ObservableObject
         Widgets = new WidgetsViewModel(settings.Widgets, _readings);
         Taskbar = new TaskbarViewModel(settings.Taskbar, _readings);
 
+        CardSurfaceViewModel[] surfaces = [Overlay, Widgets, Taskbar];
+
+        foreach (CardSurfaceViewModel surface in surfaces)
+        {
+            surface.StyleShared += style =>
+            {
+                foreach (CardSurfaceViewModel other in surfaces.Where(item => item != surface))
+                    other.Style = style;
+            };
+        }
+
         Themes = new ThemesViewModel(settings.Theme);
         Themes.Picked += UseColors;
 
@@ -142,6 +154,16 @@ public sealed class MainWindowViewModel : ObservableObject
     /// Gets the command that starts the application again with administrator rights.
     /// </summary>
     public IAsyncRelayCommand RestartAsAdministratorCommand { get; }
+
+    /// <summary>
+    /// Gets the version number of the application. The part behind the plus sign only names the source code.
+    /// </summary>
+    public string ApplicationVersion { get; } = typeof(MainWindowViewModel).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0];
+
+    /// <summary>
+    /// Gets whether the application can start again with administrator rights. This is known right at the start, before the first readings.
+    /// </summary>
+    public bool CanRestartAsAdministrator => OperatingSystem.IsWindows() && !Environment.IsPrivilegedProcess;
 
     /// <summary>
     /// Gets whether the processor temperature is missing because Windows only allows it with administrator rights.
@@ -294,7 +316,14 @@ public sealed class MainWindowViewModel : ObservableObject
         Themes.Show(settings.Theme);
         UseColors(settings.Theme);
 
-        _readings.TemperatureUnit = settings.TemperatureUnit;
+        if (_readings.TemperatureUnit != settings.TemperatureUnit)
+        {
+            _readings.TemperatureUnit = settings.TemperatureUnit;
+
+            foreach (CardSurfaceViewModel surface in new CardSurfaceViewModel[] { Overlay, Widgets, Taskbar })
+                surface.Heat.Refresh();
+        }
+
         UpdateCards();
 
         if (_tree.TemperatureUnit != settings.TemperatureUnit)

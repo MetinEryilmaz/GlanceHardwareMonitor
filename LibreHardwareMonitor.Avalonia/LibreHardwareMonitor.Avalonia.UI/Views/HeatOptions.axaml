@@ -1,0 +1,69 @@
+﻿<!-- SPDX-License-Identifier: MPL-2.0 -->
+
+<UserControl x:Class="LibreHardwareMonitor.Avalonia.UI.Views.HeatOptions"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:LibreHardwareMonitor.Avalonia.UI.Controls"
+             xmlns:views="using:LibreHardwareMonitor.Avalonia.UI.Views"
+             xmlns:vm="using:LibreHardwareMonitor.Avalonia.Mvvm.ViewModels"
+             x:DataType="vm:CardSurfaceViewModel">
+    <Border Classes="card" DataContext="{Binding Heat}" x:DataType="vm:HeatOptionsViewModel">
+        <StackPanel Spacing="18">
+            <TextBlock Classes="body title" Text="{DynamicResource HeatTitle}"/>
+            <ToggleButton Classes="switch" HorizontalAlignment="Stretch" IsChecked="{Binding IsOn}" AutomationProperties.Name="{DynamicResource HeatSwitch}">
+                <TextBlock Classes="body" Text="{DynamicResource HeatSwitch}"/>
+            </ToggleButton>
+            <controls:TwoColumnPanel Spacing="36" IsVisible="{Binding IsOn}">
+                <StackPanel Spacing="18">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="body" Text="{DynamicResource HeatGradient}"/>
+                        <ItemsControl Classes="segments" HorizontalAlignment="Left" ItemsSource="{Binding Gradients}" AutomationProperties.Name="{DynamicResource HeatGradient}"/>
+                    </StackPanel>
+                    <StackPanel Spacing="6">
+                        <Border Height="24" CornerRadius="6" ClipToBounds="True">
+                            <controls:ColorScale Colors="{Binding Scale}"/>
+                        </Border>
+                        <Grid ColumnDefinitions="*,Auto,*">
+                            <TextBlock Classes="body small muted" Text="{Binding ScaleStartText}"/>
+                            <TextBlock Grid.Column="1" Classes="body small muted" Text="{Binding ScaleMiddleText}"/>
+                            <TextBlock Grid.Column="2" Classes="body small muted" HorizontalAlignment="Right" Text="{Binding ScaleEndText}"/>
+                        </Grid>
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <DockPanel>
+                            <TextBlock Classes="body strong" DockPanel.Dock="Right" Text="{Binding StepText}"/>
+                            <TextBlock Classes="body" Text="{DynamicResource HeatStep}"/>
+                        </DockPanel>
+                        <Slider Minimum="1" Maximum="{Binding MaximumStep}" TickFrequency="1" SmallChange="1" LargeChange="5" IsSnapToTickEnabled="True"
+                                Value="{Binding Step}" AutomationProperties.Name="{DynamicResource HeatStep}"/>
+                        <TextBlock Classes="body small muted" Text="{DynamicResource HeatStepNote}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Spacing="8">
+                    <TextBlock Classes="body" Text="{DynamicResource HeatStops}" TextWrapping="Wrap"/>
+                    <ItemsControl ItemsSource="{Binding Stops}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="8"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:HeatStopViewModel">
+                                <Grid ColumnDefinitions="104,*,Auto" ColumnSpacing="12">
+                                    <views:ColorButton DataContext="{Binding Color}"/>
+                                    <Slider Grid.Column="1" VerticalAlignment="Center" Minimum="0" Maximum="{Binding MaximumTemperature}" TickFrequency="1" SmallChange="1" LargeChange="5" IsSnapToTickEnabled="True"
+                                            Value="{Binding Temperature}" AutomationProperties.Name="{Binding Color.Name}"/>
+                                    <Button Grid.Column="2" Classes="outline small" VerticalAlignment="Center" Command="{Binding RemoveCommand}"
+                                            ToolTip.Tip="{DynamicResource HeatRemove}" AutomationProperties.Name="{DynamicResource HeatRemove}">
+                                        <Path Width="10" Height="10" Stretch="Uniform" Stroke="{DynamicResource AppTextBrush}" StrokeThickness="1.5" Data="M0,0 L10,10 M10,0 L0,10"/>
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Classes="outline" HorizontalAlignment="Left" Command="{Binding AddCommand}" Content="{DynamicResource HeatAdd}"/>
+                </StackPanel>
+            </controls:TwoColumnPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

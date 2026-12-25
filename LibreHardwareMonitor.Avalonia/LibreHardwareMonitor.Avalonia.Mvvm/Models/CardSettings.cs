@@ -58,6 +58,9 @@ public abstract record CardSettings
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? ShowPower { get; init; }
 
+    /// <summary>Gets the colours and the text style.</summary>
+    public CardStyle Style { get; init; } = CardStyle.Original;
+
     /// <summary>Gets all parts in their order.</summary>
     public IReadOnlyList<CardItem> Items { get; init; }
 
@@ -166,6 +169,7 @@ public abstract record CardSettings
     {
         Size = Math.Clamp(Size, MinimumSize, MaximumSize),
         Transparency = Math.Clamp(Transparency, 0, MaximumTransparency),
+        Style = (Style ?? CardStyle.Original).Normalize(),
         Items = NormalizeItems()
     };
 

@@ -1096,4 +1096,238 @@ LibreHardwareMonitor</value>
   <data name="SensorDriverMissingNote" xml:space="preserve">
     <value>The processor temperature is missing although the app runs as administrator. Windows may be blocking the sensor driver.</value>
   </data>
+  <data name="StyleText" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="StyleFont" xml:space="preserve">
+    <value>Font</value>
+  </data>
+  <data name="StyleFontOriginal" xml:space="preserve">
+    <value>Original (Bahnschrift)</value>
+  </data>
+  <data name="StyleThickness" xml:space="preserve">
+    <value>Thickness</value>
+  </data>
+  <data name="StyleThicknessLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="StyleThicknessOriginal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="StyleThicknessBold" xml:space="preserve">
+    <value>Bold</value>
+  </data>
+  <data name="StyleEdge" xml:space="preserve">
+    <value>Behind the text</value>
+  </data>
+  <data name="StyleEdgeNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="StyleEdgeShadow" xml:space="preserve">
+    <value>Shadow</value>
+  </data>
+  <data name="StyleEdgeDark" xml:space="preserve">
+    <value>Dark glow</value>
+  </data>
+  <data name="StyleSmoothing" xml:space="preserve">
+    <value>Text quality</value>
+  </data>
+  <data name="StyleSmoothingAutomatic" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="StyleSmoothingSmooth" xml:space="preserve">
+    <value>Smooth</value>
+  </data>
+  <data name="StyleSmoothingSharp" xml:space="preserve">
+    <value>Sharp</value>
+  </data>
+  <data name="StyleSmoothingPixels" xml:space="preserve">
+    <value>Pixels</value>
+  </data>
+  <data name="StyleTextNote" xml:space="preserve">
+    <value>A wide font makes everything wider. Small text is often easier to read with Sharp.</value>
+  </data>
+  <data name="StyleColors" xml:space="preserve">
+    <value>Colors</value>
+  </data>
+  <data name="StyleColorSet" xml:space="preserve">
+    <value>Color set</value>
+  </data>
+  <data name="StyleColorsTheme" xml:space="preserve">
+    <value>From the theme</value>
+  </data>
+  <data name="StyleColorsVivid" xml:space="preserve">
+    <value>Vivid</value>
+  </data>
+  <data name="StyleColorsPastel" xml:space="preserve">
+    <value>Pastel</value>
+  </data>
+  <data name="StyleColorsOcean" xml:space="preserve">
+    <value>Ocean</value>
+  </data>
+  <data name="StyleColorsSunset" xml:space="preserve">
+    <value>Sunset</value>
+  </data>
+  <data name="StyleColorsOne" xml:space="preserve">
+    <value>One color</value>
+  </data>
+  <data name="StyleSingleColors" xml:space="preserve">
+    <value>Click a color to change it</value>
+  </data>
+  <data name="StyleColorText" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="StyleColorHot" xml:space="preserve">
+    <value>Hot temperatures</value>
+  </data>
+  <data name="StyleColorBackground" xml:space="preserve">
+    <value>Background</value>
+  </data>
+  <data name="StyleColorCode" xml:space="preserve">
+    <value>Color code</value>
+  </data>
+  <data name="StyleHue" xml:space="preserve">
+    <value>Color</value>
+  </data>
+  <data name="StyleSaturation" xml:space="preserve">
+    <value>Saturation</value>
+  </data>
+  <data name="StyleBrightness" xml:space="preserve">
+    <value>Brightness</value>
+  </data>
+  <data name="StyleNumbers" xml:space="preserve">
+    <value>Readings</value>
+  </data>
+  <data name="StyleNumbersPlain" xml:space="preserve">
+    <value>In the text color</value>
+  </data>
+  <data name="StyleNumbersColored" xml:space="preserve">
+    <value>In the color of the part</value>
+  </data>
+  <data name="StyleShareNote" xml:space="preserve">
+    <value>Each place has its own colors and text. This button copies them from here to the other two.</value>
+  </data>
+  <data name="StyleShare" xml:space="preserve">
+    <value>Use for overlay, widgets and taskbar</value>
+  </data>
+  <data name="StyleShared" xml:space="preserve">
+    <value>Used everywhere</value>
+  </data>
+  <data name="TaskbarShape" xml:space="preserve">
+    <value>Rows, lines and graphs</value>
+  </data>
+  <data name="TaskbarRows" xml:space="preserve">
+    <value>Rows</value>
+  </data>
+  <data name="TaskbarRowsOne" xml:space="preserve">
+    <value>One</value>
+  </data>
+  <data name="TaskbarRowsTwo" xml:space="preserve">
+    <value>Two</value>
+  </data>
+  <data name="TaskbarGraphs" xml:space="preserve">
+    <value>Small graphs show</value>
+  </data>
+  <data name="TaskbarGraphBar" xml:space="preserve">
+    <value>The current value</value>
+  </data>
+  <data name="TaskbarGraphHistory" xml:space="preserve">
+    <value>The last minute</value>
+  </data>
+  <data name="TaskbarGraphsNote" xml:space="preserve">
+    <value>Turn on Bar or Graph for each part under Items and readings.</value>
+  </data>
+  <data name="TaskbarSeparators" xml:space="preserve">
+    <value>Vertical lines between the columns</value>
+  </data>
+  <data name="TaskbarBackground" xml:space="preserve">
+    <value>Background</value>
+  </data>
+  <data name="TaskbarBackgroundAutomatic" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="TaskbarBackgroundNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="TaskbarBackgroundSolid" xml:space="preserve">
+    <value>Always</value>
+  </data>
+  <data name="TaskbarCorners" xml:space="preserve">
+    <value>Rounded corners</value>
+  </data>
+  <data name="ItemsOrderTaskbarOne" xml:space="preserve">
+    <value>The items stand from left to right in this order.</value>
+  </data>
+  <data name="NavVersion" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="TaskbarRowSeparator" xml:space="preserve">
+    <value>Horizontal line between the rows</value>
+  </data>
+  <data name="TaskbarVertical" xml:space="preserve">
+    <value>Move up or down</value>
+  </data>
+  <data name="TaskbarCentered" xml:space="preserve">
+    <value>Centered</value>
+  </data>
+  <data name="TaskbarUpFormat" xml:space="preserve">
+    <value>{0} px up</value>
+  </data>
+  <data name="TaskbarDownFormat" xml:space="preserve">
+    <value>{0} px down</value>
+  </data>
+  <data name="TaskbarBackgroundSpace" xml:space="preserve">
+    <value>Space around the numbers</value>
+  </data>
+  <data name="TaskbarBackgroundTop" xml:space="preserve">
+    <value>Up</value>
+  </data>
+  <data name="TaskbarBackgroundBottom" xml:space="preserve">
+    <value>Down</value>
+  </data>
+  <data name="TaskbarBackgroundLeft" xml:space="preserve">
+    <value>Left</value>
+  </data>
+  <data name="TaskbarBackgroundRight" xml:space="preserve">
+    <value>Right</value>
+  </data>
+  <data name="TaskbarBackgroundNote" xml:space="preserve">
+    <value>The numbers stay in place, unless the background reaches the left edge of the screen. It never gets taller than the taskbar.</value>
+  </data>
+  <data name="HeatTitle" xml:space="preserve">
+    <value>Heat colors</value>
+  </data>
+  <data name="HeatSwitch" xml:space="preserve">
+    <value>Color temperatures by their heat</value>
+  </data>
+  <data name="HeatGradient" xml:space="preserve">
+    <value>Gradient</value>
+  </data>
+  <data name="HeatBlueToRed" xml:space="preserve">
+    <value>Blue to red</value>
+  </data>
+  <data name="HeatGreenToRed" xml:space="preserve">
+    <value>Green to red</value>
+  </data>
+  <data name="HeatWhiteToRed" xml:space="preserve">
+    <value>White to red</value>
+  </data>
+  <data name="HeatNeon" xml:space="preserve">
+    <value>Neon</value>
+  </data>
+  <data name="HeatStep" xml:space="preserve">
+    <value>Change the color every</value>
+  </data>
+  <data name="HeatStepNote" xml:space="preserve">
+    <value>A small number gives a smooth change, a large one gives clear steps.</value>
+  </data>
+  <data name="HeatStops" xml:space="preserve">
+    <value>Your own gradient: click a color or move its temperature</value>
+  </data>
+  <data name="HeatAdd" xml:space="preserve">
+    <value>Add a color</value>
+  </data>
+  <data name="HeatRemove" xml:space="preserve">
+    <value>Remove this color</value>
+  </data>
 </root>

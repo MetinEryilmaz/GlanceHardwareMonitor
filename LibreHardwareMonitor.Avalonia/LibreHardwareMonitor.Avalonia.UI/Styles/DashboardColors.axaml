@@ -30,6 +30,7 @@
             <SolidColorBrush x:Key="TemperatureCoolBrush" Color="#7FD6C2"/>
             <SolidColorBrush x:Key="TemperatureWarmBrush" Color="#F2D06B"/>
             <SolidColorBrush x:Key="TemperatureHotBrush" Color="#FFAA66"/>
+            <SolidColorBrush x:Key="AppWarningBrush" Color="#FF9F43"/>
         </ResourceDictionary>
         <ResourceDictionary x:Key="Light">
             <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F1F3F5"/>
@@ -57,6 +58,7 @@
             <SolidColorBrush x:Key="TemperatureCoolBrush" Color="#17806A"/>
             <SolidColorBrush x:Key="TemperatureWarmBrush" Color="#8A6A00"/>
             <SolidColorBrush x:Key="TemperatureHotBrush" Color="#B85300"/>
+            <SolidColorBrush x:Key="AppWarningBrush" Color="#F59331"/>
         </ResourceDictionary>
         <!-- The dark theme of the Windows Forms application -->
         <ResourceDictionary x:Key="{x:Static services:ThemeVariants.ClassicDark}">
@@ -85,6 +87,7 @@
             <SolidColorBrush x:Key="TemperatureCoolBrush" Color="#73D1C8"/>
             <SolidColorBrush x:Key="TemperatureWarmBrush" Color="#FFCB6B"/>
             <SolidColorBrush x:Key="TemperatureHotBrush" Color="#FF8794"/>
+            <SolidColorBrush x:Key="AppWarningBrush" Color="#FFA657"/>
             <SolidColorBrush x:Key="CardTextBrush" Color="#E9E9E9"/>
             <SolidColorBrush x:Key="CardSoftTextBrush" Color="#B8B8B8"/>
             <SolidColorBrush x:Key="CardHotBrush" Color="#FF8794"/>
@@ -170,6 +173,7 @@
             <SolidColorBrush x:Key="TemperatureCoolBrush" Color="#00FF5B"/>
             <SolidColorBrush x:Key="TemperatureWarmBrush" Color="#FFE53B"/>
             <SolidColorBrush x:Key="TemperatureHotBrush" Color="#FF5C5C"/>
+            <SolidColorBrush x:Key="AppWarningBrush" Color="#FF9A2E"/>
             <SolidColorBrush x:Key="CardTextBrush" Color="#DADADA"/>
             <SolidColorBrush x:Key="CardSoftTextBrush" Color="#A8A8A8"/>
             <SolidColorBrush x:Key="CardHotBrush" Color="#FF5C5C"/>

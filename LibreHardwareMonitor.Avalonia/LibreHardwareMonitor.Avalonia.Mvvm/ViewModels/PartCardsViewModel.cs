@@ -1,7 +1,6 @@
 ﻿// SPDX-License-Identifier: MPL-2.0
 
 using System.Collections.ObjectModel;
-using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using LibreHardwareMonitor.Avalonia.Mvvm.Models;
 
@@ -68,6 +67,7 @@ public sealed class PartCardViewModel : ObservableObject
 {
     private PartCardContent _content;
     private readonly int _rowsPerColumn;
+    private string _color;
     private string _background;
     private IReadOnlyList<CardNumberSlot> _numbers = [];
     private IReadOnlyList<CardNumberSlot> _notes = [];
@@ -89,7 +89,11 @@ public sealed class PartCardViewModel : ObservableObject
     public HardwarePart Part { get; }
 
     /// <summary>Gets the colour of the part as a hexadecimal value.</summary>
-    public string Color => GetColor(Part);
+    public string Color
+    {
+        get { return _color; }
+        private set { SetProperty(ref _color, value); }
+    }
 
     /// <summary>Gets the background as a hexadecimal value with transparency.</summary>
     public string Background
@@ -140,50 +144,17 @@ public sealed class PartCardViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Gets the colour of a part in the current theme as a hexadecimal value.
+    /// Shows the current colours.
     /// </summary>
-    /// <param name="part">The part.</param>
-    /// <returns>The colour.</returns>
-    public static string GetColor(HardwarePart part) => part switch
+    /// <param name="settings">The preferences.</param>
+    internal void RefreshColors(CardSettings settings)
     {
-        HardwarePart.Frames => ThemePalette.Current.Frames,
-        HardwarePart.Processor => ThemePalette.Current.Processor,
-        HardwarePart.Graphics or HardwarePart.VideoMemory => ThemePalette.Current.Graphics,
-        HardwarePart.Memory => ThemePalette.Current.Memory,
-        HardwarePart.Storage => ThemePalette.Current.Storage,
-        HardwarePart.Network => ThemePalette.Current.Network,
-        _ => ThemePalette.Current.Power
-    };
+        ThemePalette palette = ThemePalette.Current;
 
-    /// <summary>
-    /// Shows the colours of a new theme.
-    /// </summary>
-    internal void RefreshColors(int transparency)
-    {
-        OnPropertyChanged(nameof(Color));
-        SetTransparency(transparency);
-    }
-
-    /// <summary>
-    /// Mixes a little of the part's colour into the dark background.
-    /// </summary>
-    /// <param name="transparency">The transparency in percent.</param>
-    internal void SetTransparency(int transparency)
-    {
-        double share = Part == HardwarePart.VideoMemory ? ThemePalette.Current.VideoMemoryTint : ThemePalette.Current.CardTint;
-        int color = int.Parse(Color.AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
-        int background = int.Parse(ThemePalette.Current.CardBackground.AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
-
-        int Mix(int shift)
-        {
-            int dark = (background >> shift) & 0xFF;
-            return (int)Math.Round(dark + (((color >> shift) & 0xFF) - dark) * share);
-        }
-
-        // A trace of background always stays, because Windows drops fully transparent areas.
-        int opacity = Math.Max(1, (int)Math.Round((100 - transparency) * 2.55));
-
-        Background = string.Create(CultureInfo.InvariantCulture, $"#{opacity:X2}{Mix(16):X2}{Mix(8):X2}{Mix(0):X2}");
+        // A little of the part's colour is mixed into the background. More of it would turn a chosen colour grey.
+        bool isStrong = Part == HardwarePart.VideoMemory && settings.Style.BackgroundColor == null;
+        Color = settings.Style.GetColor(Part);
+        Background = HexColor.Mix(settings.Style.GetBackgroundColor(), Color, isStrong ? palette.VideoMemoryTint : palette.CardTint, settings.Transparency);
     }
 }
 
@@ -200,6 +171,9 @@ public sealed record PartCardGroup(IReadOnlyList<PartCardViewModel> Cards, int C
 public sealed class PartCardsViewModel : ObservableObject
 {
     private CardSettings _settings;
+
+    /// <summary>Gets the preferences.</summary>
+    public CardSettings Settings => _settings;
 
     /// <summary>Gets the groups of cards from left to right.</summary>
     public ObservableCollection<PartCardGroup> Groups { get; } = new();
@@ -218,6 +192,15 @@ public sealed class PartCardsViewModel : ObservableObject
 
     /// <summary>Gets whether pictures replace the labels.</summary>
     public bool HasIcons => _settings.Labels == PartLabelStyle.Icons;
+
+    /// <summary>Gets whether the small graphs on the taskbar show the last minute instead of the current value.</summary>
+    public bool HasHistory => _settings is TaskbarSettings { Graph: TaskbarGraph.History };
+
+    /// <summary>Gets whether two parts stand on top of each other on the taskbar.</summary>
+    public bool HasTwoRows => Pairs.Any(pair => pair.Lower != null);
+
+    /// <summary>Gets whether a line separates the two rows on the taskbar.</summary>
+    public bool HasRowSeparator => HasTwoRows && _settings is TaskbarSettings { HasRowSeparator: true };
 
     /// <summary>Gets the number of columns of the widgets. A third one keeps the largest cards from filling the height of the screen.</summary>
     public int Columns => _settings.Detail switch
@@ -267,6 +250,7 @@ public sealed class PartCardsViewModel : ObservableObject
             OnPropertyChanged(nameof(IsStandard));
             OnPropertyChanged(nameof(IsDetailed));
             OnPropertyChanged(nameof(HasIcons));
+            OnPropertyChanged(nameof(HasHistory));
 
             // The overlay has a fixed height, widgets can grow.
             int rowsPerColumn = settings is OverlaySettings ? 3 : int.MaxValue;
@@ -286,14 +270,21 @@ public sealed class PartCardsViewModel : ObservableObject
             foreach (PartCardViewModel[] cards in groups)
                 Groups.Add(new PartCardGroup(cards, IsCompact ? 1 : cards.Length));
 
-            bool HasLabel(PartCardViewModel card) => card != null && settings.GetInfo(card.Part).HasFlag(CardInfo.Label);
+            bool Has(PartCardViewModel card, CardInfo info) => card != null && settings.GetInfo(card.Part).HasFlag(info);
 
-            Pairs = settings is not TaskbarSettings
+            Pairs = settings is not TaskbarSettings taskbar
                 ? []
                 : Groups.SelectMany(group => group.Cards)
-                    .Chunk(2)
-                    .Select(cards => (Upper: cards[0], Lower: cards.ElementAtOrDefault(1)))
-                    .Select(cards => new PartCardPair(cards.Upper, cards.Lower, HasLabel(cards.Upper), HasLabel(cards.Lower)))
+                    .Chunk(taskbar.Rows == TaskbarRows.One ? 1 : 2)
+                    .Select((cards, index) => (Upper: cards[0], Lower: cards.ElementAtOrDefault(1), Index: index))
+                    .Select(cards => new PartCardPair(cards.Upper, cards.Lower)
+                    {
+                        HasUpperLabel = Has(cards.Upper, CardInfo.Label),
+                        HasLowerLabel = Has(cards.Lower, CardInfo.Label),
+                        HasUpperGraph = Has(cards.Upper, CardInfo.Graph),
+                        HasLowerGraph = Has(cards.Lower, CardInfo.Graph),
+                        HasSeparator = taskbar.HasSeparators && cards.Index > 0
+                    })
                     .ToArray();
 
             OnPropertyChanged(nameof(Pairs));
@@ -302,19 +293,20 @@ public sealed class PartCardsViewModel : ObservableObject
             OnPropertyChanged(nameof(Spacing));
         }
 
-        foreach (PartCardViewModel card in Groups.SelectMany(group => group.Cards))
-            card.SetTransparency(settings.Transparency);
-
+        RefreshColors();
+        OnPropertyChanged(nameof(HasRowSeparator));
         OnPropertyChanged(nameof(Scale));
     }
 
     /// <summary>
-    /// Shows the colours of a new theme.
+    /// Shows the colours of the current theme and preferences.
     /// </summary>
     internal void RefreshColors()
     {
         foreach (PartCardViewModel card in Groups.SelectMany(group => group.Cards))
-            card.RefreshColors(_settings.Transparency);
+            card.RefreshColors(_settings);
+
+        OnPropertyChanged(nameof(Settings));
     }
 
     /// <summary>
@@ -337,6 +329,9 @@ public sealed class PartCardsViewModel : ObservableObject
         first.Labels == second.Labels &&
         first.MemoryFormat == second.MemoryFormat &&
         first.VideoMemoryFormat == second.VideoMemoryFormat &&
+        (first as TaskbarSettings)?.Rows == (second as TaskbarSettings)?.Rows &&
+        (first as TaskbarSettings)?.Graph == (second as TaskbarSettings)?.Graph &&
+        (first as TaskbarSettings)?.HasSeparators == (second as TaskbarSettings)?.HasSeparators &&
         first.Items.SequenceEqual(second.Items) &&
         first.Items.All(item => first.IsShown(item.Part) == second.IsShown(item.Part));
 }

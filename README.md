@@ -27,6 +27,7 @@ in a dashboard, on your desktop, on the taskbar or on top of a game.
 
 - Two rows of live readings at the left end of the Windows taskbar
 - Clicks go through it, and you can move it aside for the Windows widgets button
+- Set its background, spacing and dividing lines the way you like
 
 ### What is using your PC
 ![A list of apps with their RAM, processor and graphics use](docs/images/apps.png)
@@ -41,6 +42,7 @@ in a dashboard, on your desktop, on the taskbar or on top of a game.
 - Overlay and widgets come in three detail levels: compact, standard and detailed
 - Choose which parts and readings you see, and in which order
 - Label parts with names, icons or your devices, such as "RTX 3080"
+- Pick your own colors and fonts, and let temperatures change color as they get hotter
 - Keep the app in the system tray and start it when you sign in
 - Use it in English or German
 

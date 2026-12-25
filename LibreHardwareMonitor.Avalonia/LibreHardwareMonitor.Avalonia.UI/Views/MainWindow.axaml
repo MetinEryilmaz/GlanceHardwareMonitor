@@ -32,7 +32,10 @@
     <Grid ColumnDefinitions="Auto,*" Background="{DynamicResource AppBackgroundBrush}">
         <Border MinWidth="184" Padding="12,16" Background="{DynamicResource AppNavigationBrush}">
             <DockPanel>
-                <TextBlock Classes="body" DockPanel.Dock="Bottom" Margin="12,12,0,0" FontSize="{Binding GlobalFontSize, Source={x:Static global:Global.FontManager}}" Foreground="{DynamicResource AppFaintTextBrush}" Text="{DynamicResource NavOrigin}"/>
+                <StackPanel DockPanel.Dock="Bottom" Margin="12,12,0,0" Spacing="4">
+                    <TextBlock Classes="body" FontSize="{Binding GlobalFontSize, Source={x:Static global:Global.FontManager}}" Foreground="{DynamicResource AppFaintTextBrush}" Text="{DynamicResource NavOrigin}"/>
+                    <TextBlock Classes="body" FontSize="{Binding GlobalFontSize, Source={x:Static global:Global.FontManager}}" Foreground="{DynamicResource AppFaintTextBrush}"><Run Text="{DynamicResource NavVersion}"/><Run Text=" "/><Run Text="{Binding ApplicationVersion, Mode=OneTime}"/></TextBlock>
+                </StackPanel>
                 <ScrollViewer HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Spacing="4">
                         <StackPanel Margin="12,0,8,16" Orientation="Horizontal" Spacing="12">
@@ -81,7 +84,7 @@
                     <Border Classes="card" IsVisible="{Binding NeedsAdministrator}">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
                             <TextBlock Classes="body" VerticalAlignment="Center" Text="{DynamicResource SensorAccessNote}" TextWrapping="Wrap"/>
-                            <Button Grid.Column="1" Classes="outline" VerticalAlignment="Center" Command="{Binding RestartAsAdministratorCommand}" Content="{DynamicResource SensorAccessRestart}"/>
+                            <views:AdministratorButton Grid.Column="1" VerticalAlignment="Center"/>
                         </Grid>
                     </Border>
                     <Border Classes="card" IsVisible="{Binding IsSensorDriverMissing}">

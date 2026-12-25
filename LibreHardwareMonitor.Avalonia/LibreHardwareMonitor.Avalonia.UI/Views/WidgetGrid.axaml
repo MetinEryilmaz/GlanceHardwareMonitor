@@ -41,14 +41,11 @@
             <Setter Property="LineHeight" Value="21"/>
             <Setter Property="ClipToBounds" Value="False"/>
         </Style>
-        <!-- The arrows come from another font, which moves their line down. -->
-        <Style Selector="TextBlock.arrow">
-            <Setter Property="RenderTransform" Value="translateY(-2px)"/>
-        </Style>
         <Style Selector="TextBlock.key">
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
+        <StyleInclude Source="avares://LibreHardwareMonitor.Avalonia.UI/Styles/PartCardTextStyles.axaml"/>
     </UserControl.Styles>
 
     <ItemsControl HorizontalAlignment="Left" VerticalAlignment="Top" ItemsSource="{Binding Groups}">
@@ -89,7 +86,7 @@
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate x:DataType="vm:CardNumberSlot">
                                                         <Panel MinWidth="40" Height="21">
-                                                            <TextBlock Classes.number="{Binding Number.IsTemperature}" Classes.arrow="{Binding Number.HasArrow}" TextAlignment="Right" Foreground="{Binding Number.Color, Converter={StaticResource HexBrush}}" Text="{Binding Number.Text}"/>
+                                                            <controls:NumberText Classes.number="{Binding Number.IsTemperature}" TextAlignment="Right" Foreground="{Binding Number.Color, Converter={StaticResource HexBrush}}" Text="{Binding Number.Text}"/>
                                                         </Panel>
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>

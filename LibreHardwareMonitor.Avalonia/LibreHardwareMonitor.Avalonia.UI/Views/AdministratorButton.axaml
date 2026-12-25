@@ -1,0 +1,15 @@
+﻿<!-- SPDX-License-Identifier: MPL-2.0 -->
+
+<UserControl x:Class="LibreHardwareMonitor.Avalonia.UI.Views.AdministratorButton"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LibreHardwareMonitor.Avalonia.Mvvm.ViewModels"
+             x:DataType="vm:MainWindowViewModel">
+    <Button Classes="warning" Command="{Binding RestartAsAdministratorCommand}" ToolTip.Tip="{DynamicResource SensorAccessNote}" AutomationProperties.Name="{DynamicResource SensorAccessRestart}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <Path Width="18" Height="17" VerticalAlignment="Center" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round"
+                  Stroke="{Binding $parent[Button].Foreground}" Data="M9,1.5 L17,15.5 L1,15.5 Z M9,6.5 L9,10.3 M9,12.9 L9,13"/>
+            <TextBlock VerticalAlignment="Center" FontSize="{Binding $parent[Button].FontSize}" Text="{DynamicResource SensorAccessRestart}"/>
+        </StackPanel>
+    </Button>
+</UserControl>

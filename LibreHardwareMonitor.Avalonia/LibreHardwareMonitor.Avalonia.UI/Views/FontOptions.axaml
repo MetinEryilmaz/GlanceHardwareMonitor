@@ -1,0 +1,49 @@
+﻿<!-- SPDX-License-Identifier: MPL-2.0 -->
+
+<UserControl x:Class="LibreHardwareMonitor.Avalonia.UI.Views.FontOptions"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LibreHardwareMonitor.Avalonia.Mvvm.ViewModels"
+             x:DataType="vm:CardSurfaceViewModel">
+    <Border Classes="card">
+        <StackPanel Spacing="18">
+            <TextBlock Classes="body title" Text="{DynamicResource StyleText}"/>
+            <StackPanel Spacing="8">
+                <TextBlock Classes="body" Text="{DynamicResource StyleFont}"/>
+                <ComboBox x:Name="FontChoice" HorizontalAlignment="Stretch" MaxDropDownHeight="320" SelectedItem="{Binding FontFamily, Mode=TwoWay}"
+                          AutomationProperties.Name="{DynamicResource StyleFont}">
+                    <!-- Every font that was drawn once stays in memory, some with more than 20 MB. Only the selected name uses its own font. -->
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <Panel>
+                                <TextBlock Text="{DynamicResource StyleFontOriginal}" IsVisible="{Binding Converter={x:Static StringConverters.IsNullOrEmpty}}"/>
+                                <TextBlock Text="{Binding}" IsVisible="{Binding Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                            </Panel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                    <ComboBox.SelectionBoxItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <Panel>
+                                <TextBlock Text="{DynamicResource StyleFontOriginal}" IsVisible="{Binding Converter={x:Static StringConverters.IsNullOrEmpty}}"/>
+                                <TextBlock Text="{Binding}" FontFamily="{Binding Converter={StaticResource FontFamilyConverter}}" IsVisible="{Binding Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                            </Panel>
+                        </DataTemplate>
+                    </ComboBox.SelectionBoxItemTemplate>
+                </ComboBox>
+            </StackPanel>
+            <StackPanel Spacing="8">
+                <TextBlock Classes="body" Text="{DynamicResource StyleThickness}"/>
+                <ItemsControl Classes="segments" HorizontalAlignment="Left" ItemsSource="{Binding Thicknesses}" AutomationProperties.Name="{DynamicResource StyleThickness}"/>
+            </StackPanel>
+            <StackPanel Spacing="8">
+                <TextBlock Classes="body" Text="{DynamicResource StyleEdge}"/>
+                <ItemsControl Classes="segments" HorizontalAlignment="Left" ItemsSource="{Binding Edges}" AutomationProperties.Name="{DynamicResource StyleEdge}"/>
+            </StackPanel>
+            <StackPanel Spacing="8">
+                <TextBlock Classes="body" Text="{DynamicResource StyleSmoothing}"/>
+                <ItemsControl Classes="segments" HorizontalAlignment="Left" ItemsSource="{Binding Smoothings}" AutomationProperties.Name="{DynamicResource StyleSmoothing}"/>
+            </StackPanel>
+            <TextBlock Classes="body small muted" Text="{DynamicResource StyleTextNote}" TextWrapping="Wrap"/>
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -4,9 +4,14 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="using:LibreHardwareMonitor.Avalonia.UI.Controls">
+    <Styles.Resources>
+        <!-- CardStyler replaces it with the font that the user chose. -->
+        <FontFamily x:Key="CardFontFamily">Bahnschrift, Segoe UI, Inter</FontFamily>
+    </Styles.Resources>
+
     <Style Selector="TextBlock">
         <!-- The application sets a font and a size for all texts, so the cards cannot inherit theirs. -->
-        <Setter Property="FontFamily" Value="Bahnschrift, Segoe UI, Inter"/>
+        <Setter Property="FontFamily" Value="{DynamicResource CardFontFamily}"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="FontFeatures" Value="+tnum"/>
     </Style>

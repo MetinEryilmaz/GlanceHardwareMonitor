@@ -121,6 +121,22 @@ public sealed record ThemePalette
     public IReadOnlyList<string> Apps { get; private init; }
 
     /// <summary>
+    /// Gets the colour of a part.
+    /// </summary>
+    /// <param name="part">The part.</param>
+    /// <returns>The colour.</returns>
+    public string GetColor(HardwarePart part) => part switch
+    {
+        HardwarePart.Frames => Frames,
+        HardwarePart.Processor => Processor,
+        HardwarePart.Graphics or HardwarePart.VideoMemory => Graphics,
+        HardwarePart.Memory => Memory,
+        HardwarePart.Storage => Storage,
+        HardwarePart.Network => Network,
+        _ => Power
+    };
+
+    /// <summary>
     /// Gets the colours of a theme.
     /// </summary>
     /// <param name="theme">The theme.</param>

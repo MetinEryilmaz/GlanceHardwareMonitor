@@ -2,6 +2,7 @@
 
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
+using LibreHardwareMonitor.Avalonia.UI.Services;
 
 namespace LibreHardwareMonitor.Avalonia.UI.Views;
 
@@ -16,5 +17,6 @@ public sealed partial class WidgetGrid : UserControl
     public WidgetGrid()
     {
         AvaloniaXamlLoader.Load(this);
+        _ = new CardStyler(this);
     }
 }

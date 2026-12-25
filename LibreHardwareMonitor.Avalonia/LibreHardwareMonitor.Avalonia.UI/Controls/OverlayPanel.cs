@@ -10,7 +10,7 @@ namespace LibreHardwareMonitor.Avalonia.UI.Controls;
 /// Places cards side by side and starts a new row when they do not fit. Remembers the largest width of each card,
 /// so that nothing moves when a number gets shorter.
 /// </summary>
-public sealed class OverlayPanel : Panel
+public sealed class OverlayPanel : Panel, ISteadySize
 {
     /// <summary>Defines the <see cref="Spacing"/> property.</summary>
     public static readonly StyledProperty<double> SpacingProperty = AvaloniaProperty.Register<OverlayPanel, double>(nameof(Spacing));
@@ -48,6 +48,13 @@ public sealed class OverlayPanel : Panel
     {
         get { return GetValue(PreferredWidthProperty); }
         set { SetValue(PreferredWidthProperty, value); }
+    }
+
+    /// <inheritdoc/>
+    void ISteadySize.Forget()
+    {
+        _widths.Clear();
+        InvalidateMeasure();
     }
 
     /// <inheritdoc/>

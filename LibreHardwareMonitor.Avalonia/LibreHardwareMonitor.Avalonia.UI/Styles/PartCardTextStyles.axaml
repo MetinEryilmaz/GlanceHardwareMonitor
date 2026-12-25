@@ -1,0 +1,27 @@
+﻿<!-- SPDX-License-Identifier: MPL-2.0 -->
+
+<!-- The text styles that the user can choose for cards. They come after all other styles of a view, because the last one wins. CardStyler sets the classes. -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style Selector=":is(UserControl).lightText TextBlock">
+        <Setter Property="FontWeight" Value="Light"/>
+    </Style>
+    <Style Selector=":is(UserControl).lightText TextBlock.number, :is(UserControl).lightText TextBlock.name, :is(UserControl).lightText TextBlock.key">
+        <Setter Property="FontWeight" Value="Normal"/>
+    </Style>
+    <Style Selector=":is(UserControl).boldText TextBlock">
+        <Setter Property="FontWeight" Value="Bold"/>
+    </Style>
+    <!-- Lists would cut the shadows off. -->
+    <Style Selector=":is(UserControl).shadowText ItemsControl, :is(UserControl).edgeText ItemsControl">
+        <Setter Property="ClipToBounds" Value="False"/>
+    </Style>
+    <Style Selector=":is(UserControl).shadowText TextBlock, :is(UserControl).shadowText Path.icon">
+        <Setter Property="ClipToBounds" Value="False"/>
+        <Setter Property="Effect" Value="drop-shadow(0 1 2 #D0000000)"/>
+    </Style>
+    <Style Selector=":is(UserControl).edgeText TextBlock, :is(UserControl).edgeText Path.icon">
+        <Setter Property="ClipToBounds" Value="False"/>
+        <Setter Property="Effect" Value="drop-shadow(0 0 3 #FF000000)"/>
+    </Style>
+</Styles>

@@ -21,69 +21,87 @@
             <Setter Property="FontStretch" Value="SemiCondensed"/>
             <Setter Property="LineHeight" Value="17"/>
         </Style>
-        <!-- The arrows come from another font, which moves their line down. -->
-        <Style Selector="TextBlock.arrow">
-            <Setter Property="RenderTransform" Value="translateY(-2px)"/>
-        </Style>
-        <Style Selector="Border.dark">
-            <Setter Property="Background" Value="#1F2326"/>
-        </Style>
+        <StyleInclude Source="avares://LibreHardwareMonitor.Avalonia.UI/Styles/PartCardTextStyles.axaml"/>
     </UserControl.Styles>
 
-    <Border Classes.dark="{Binding #Root.IsOnLightTaskbar}" CornerRadius="0,4,4,0" Padding="4,1,4,0">
-        <ItemsControl ItemsSource="{Binding Pairs}">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <StackPanel Orientation="Horizontal" Spacing="{Binding #Root.ColumnSpacing}"/>
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:PartCardPair">
-                    <StackPanel Orientation="Horizontal" Spacing="5">
-                        <StackPanel IsVisible="{Binding HasLabels}">
-                            <Panel Height="17" IsVisible="{Binding Upper, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                <Panel IsVisible="{Binding HasUpperLabel}">
-                                    <Viewbox Width="15" Height="15" Margin="0,0,0,2" HorizontalAlignment="Left" IsVisible="{Binding #Root.((vm:PartCardsViewModel)DataContext).HasIcons}">
-                                        <Path Classes="icon" Data="{Binding Upper.Part, Converter={StaticResource PartIcon}, FallbackValue={x:Null}}" Stroke="{Binding Upper.Color, Converter={StaticResource HexBrush}, FallbackValue={x:Null}}"/>
-                                    </Viewbox>
-                                    <TextBlock Classes="number" Foreground="{Binding Upper.Color, Converter={StaticResource HexBrush}, FallbackValue={x:Null}}" Text="{Binding Upper.Content.ShortLabel, FallbackValue={x:Null}}"
-                                               IsVisible="{Binding !#Root.((vm:PartCardsViewModel)DataContext).HasIcons}"/>
-                                </Panel>
-                            </Panel>
-                            <Panel Height="17" IsVisible="{Binding Lower, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                <Panel IsVisible="{Binding HasLowerLabel}">
-                                    <Viewbox Width="15" Height="15" Margin="0,0,0,2" HorizontalAlignment="Left" IsVisible="{Binding #Root.((vm:PartCardsViewModel)DataContext).HasIcons}">
-                                        <Path Classes="icon" Data="{Binding Lower.Part, Converter={StaticResource PartIcon}, FallbackValue={x:Null}}" Stroke="{Binding Lower.Color, Converter={StaticResource HexBrush}, FallbackValue={x:Null}}"/>
-                                    </Viewbox>
-                                    <TextBlock Classes="number" Foreground="{Binding Lower.Color, Converter={StaticResource HexBrush}, FallbackValue={x:Null}}" Text="{Binding Lower.Content.ShortLabel, FallbackValue={x:Null}}"
-                                               IsVisible="{Binding !#Root.((vm:PartCardsViewModel)DataContext).HasIcons}"/>
-                                </Panel>
-                            </Panel>
-                        </StackPanel>
-                        <ItemsControl ItemsSource="{Binding Columns}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel Orientation="Horizontal" Spacing="5"/>
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:TaskbarColumn">
-                                    <controls:SteadyWidth>
-                                        <StackPanel>
-                                            <TextBlock Height="17" TextAlignment="Right" IsVisible="{Binding Upper, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                                       Classes.arrow="{Binding Upper.HasArrow, FallbackValue=False}" Text="{Binding Upper.Text, FallbackValue={x:Null}}"
-                                                       Foreground="{Binding Upper.Color, Converter={StaticResource HexBrush}, FallbackValue={x:Null}}"/>
-                                            <TextBlock Height="17" TextAlignment="Right" IsVisible="{Binding Lower, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                                       Classes.arrow="{Binding Lower.HasArrow, FallbackValue=False}" Text="{Binding Lower.Text, FallbackValue={x:Null}}"
-                                                       Foreground="{Binding Lower.Color, Converter={StaticResource HexBrush}, FallbackValue={x:Null}}"/>
-                                        </StackPanel>
-                                    </controls:SteadyWidth>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
+    <Border x:Name="Shape" VerticalAlignment="Top">
+        <Panel>
+            <ItemsControl ItemsSource="{Binding Pairs}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="{Binding #Root.ColumnSpacing}"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PartCardPair">
+                        <Panel>
+                            <Border HorizontalAlignment="Left" Width="1" Margin="{Binding #Root.SeparatorMargin}" Background="{DynamicResource CardTextBrush}" Opacity="0.3" IsVisible="{Binding HasSeparator}"/>
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <StackPanel IsVisible="{Binding HasLabels}">
+                                    <Panel Height="17" IsVisible="{Binding Upper, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                        <Panel IsVisible="{Binding HasUpperLabel}">
+                                            <Viewbox Width="15" Height="15" Margin="0,0,0,2" HorizontalAlignment="Left" IsVisible="{Binding #Root.((vm:PartCardsViewModel)DataContext).HasIcons}">
+                                                <Path Classes="icon" Data="{Binding Upper.Part, Converter={StaticResource PartIcon}, FallbackValue={x:Null}}" Stroke="{Binding Upper.Color, Converter={StaticResource HexBrush}, FallbackValue={x:Null}}"/>
+                                            </Viewbox>
+                                            <TextBlock Classes="number" Foreground="{Binding Upper.Color, Converter={StaticResource HexBrush}, FallbackValue={x:Null}}" Text="{Binding Upper.Content.ShortLabel, FallbackValue={x:Null}}"
+                                                       IsVisible="{Binding !#Root.((vm:PartCardsViewModel)DataContext).HasIcons}"/>
+                                        </Panel>
+                                    </Panel>
+                                    <Panel Height="17" IsVisible="{Binding Lower, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                        <Panel IsVisible="{Binding HasLowerLabel}">
+                                            <Viewbox Width="15" Height="15" Margin="0,0,0,2" HorizontalAlignment="Left" IsVisible="{Binding #Root.((vm:PartCardsViewModel)DataContext).HasIcons}">
+                                                <Path Classes="icon" Data="{Binding Lower.Part, Converter={StaticResource PartIcon}, FallbackValue={x:Null}}" Stroke="{Binding Lower.Color, Converter={StaticResource HexBrush}, FallbackValue={x:Null}}"/>
+                                            </Viewbox>
+                                            <TextBlock Classes="number" Foreground="{Binding Lower.Color, Converter={StaticResource HexBrush}, FallbackValue={x:Null}}" Text="{Binding Lower.Content.ShortLabel, FallbackValue={x:Null}}"
+                                                       IsVisible="{Binding !#Root.((vm:PartCardsViewModel)DataContext).HasIcons}"/>
+                                        </Panel>
+                                    </Panel>
+                                </StackPanel>
+                                <StackPanel Width="36" IsVisible="{Binding HasGraphs}">
+                                    <Panel Height="17" IsVisible="{Binding Upper, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                        <Panel Margin="0,0,0,2" IsVisible="{Binding HasUpperGraph}">
+                                            <controls:FillBar Height="5" CornerRadius="2.5" VerticalAlignment="Center" Track="#40808080" IsVisible="{Binding !#Root.((vm:PartCardsViewModel)DataContext).HasHistory}"
+                                                              Fill="{Binding Upper.Color, Converter={StaticResource HexBrush}, FallbackValue={x:Null}}" Value="{Binding Upper.Content.Fill, FallbackValue=0}"/>
+                                            <controls:LoadTemperatureGraph Height="10" Margin="0,2,0,0" VerticalAlignment="Top" MaximumBars="12" IsVisible="{Binding #Root.((vm:PartCardsViewModel)DataContext).HasHistory}"
+                                                                           LoadBrush="{Binding Upper.Color, Converter={StaticResource HexBrush}, FallbackValue={x:Null}}" Samples="{Binding Upper.Content.Samples, FallbackValue={x:Null}}"/>
+                                        </Panel>
+                                    </Panel>
+                                    <Panel Height="17" IsVisible="{Binding Lower, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                        <Panel Margin="0,0,0,2" IsVisible="{Binding HasLowerGraph}">
+                                            <controls:FillBar Height="5" CornerRadius="2.5" VerticalAlignment="Center" Track="#40808080" IsVisible="{Binding !#Root.((vm:PartCardsViewModel)DataContext).HasHistory}"
+                                                              Fill="{Binding Lower.Color, Converter={StaticResource HexBrush}, FallbackValue={x:Null}}" Value="{Binding Lower.Content.Fill, FallbackValue=0}"/>
+                                            <controls:LoadTemperatureGraph Height="10" Margin="0,2,0,0" VerticalAlignment="Top" MaximumBars="12" IsVisible="{Binding #Root.((vm:PartCardsViewModel)DataContext).HasHistory}"
+                                                                           LoadBrush="{Binding Lower.Color, Converter={StaticResource HexBrush}, FallbackValue={x:Null}}" Samples="{Binding Lower.Content.Samples, FallbackValue={x:Null}}"/>
+                                        </Panel>
+                                    </Panel>
+                                </StackPanel>
+                                <ItemsControl ItemsSource="{Binding Columns}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="5"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:TaskbarColumn">
+                                            <controls:SteadyWidth>
+                                                <StackPanel>
+                                                    <controls:NumberText Height="17" TextAlignment="Right" IsVisible="{Binding Upper, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                               Text="{Binding Upper.Text, FallbackValue={x:Null}}"
+                                                               Foreground="{Binding Upper.Color, Converter={StaticResource HexBrush}, FallbackValue={x:Null}}"/>
+                                                    <controls:NumberText Height="17" TextAlignment="Right" IsVisible="{Binding Lower, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                               Text="{Binding Lower.Text, FallbackValue={x:Null}}"
+                                                               Foreground="{Binding Lower.Color, Converter={StaticResource HexBrush}, FallbackValue={x:Null}}"/>
+                                                </StackPanel>
+                                            </controls:SteadyWidth>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Panel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border Height="1" Margin="0,16,0,0" VerticalAlignment="Top" Background="{DynamicResource CardTextBrush}" Opacity="0.3" IsVisible="{Binding HasRowSeparator}"/>
+        </Panel>
     </Border>
 </UserControl>

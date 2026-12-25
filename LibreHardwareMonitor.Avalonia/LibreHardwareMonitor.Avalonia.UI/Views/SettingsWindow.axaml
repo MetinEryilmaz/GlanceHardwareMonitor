@@ -36,12 +36,13 @@
                 <TextBlock Text="{Binding Label}" TextWrapping="Wrap"/>
             </DataTemplate>
 
+            <!-- For the selected font only. Every font that was drawn once stays in memory, some with more than 20 MB. -->
             <DataTemplate x:Key="SettingsFontFamilyPreview" x:DataType="models:SettingsChoice">
                 <ui:GridEx>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition SharedSizeGroup="FontFamilyName"/>
                         <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition SharedSizeGroup="FontFamilyPreview"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
                     <TextBlock Grid.Column="0" Text="{Binding Label}"/>
@@ -194,9 +195,8 @@
                             <ComboBox Grid.Column="1" x:Name="FontFamilyChoice"
                                       HorizontalAlignment="Stretch"
                                       MaxDropDownHeight="280"
-                                      Grid.IsSharedSizeScope="True"
                                       ItemsSource="{Binding FontFamilies}"
-                                      ItemTemplate="{StaticResource SettingsFontFamilyPreview}"
+                                      ItemTemplate="{StaticResource SettingsChoiceText}"
                                       SelectionBoxItemTemplate="{StaticResource SettingsFontFamilyPreview}"
                                       AutomationProperties.Name="{DynamicResource SettingsFontFamily}"
                                       ToolTip.Tip="{DynamicResource SettingsFontFamilyToolTip}"

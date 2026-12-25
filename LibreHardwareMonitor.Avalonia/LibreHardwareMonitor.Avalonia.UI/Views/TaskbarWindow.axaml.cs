@@ -102,20 +102,18 @@ public sealed partial class TaskbarWindow : Window
         }
 
         double scaling = Screens.ScreenFromPoint(taskbar.Bounds.Center)?.Scaling ?? 1;
-        double scale = _viewModel.Cards.Scale;
 
-        // Very large numbers shrink to the height of the taskbar.
-        if (_numbers.DesiredSize.Height > 0)
-            scale = Math.Min(scale, taskbar.Bounds.Height / scaling / _numbers.DesiredSize.Height);
+        _numbers.TaskbarHeight = taskbar.Bounds.Height / scaling;
+        _numbers.IsOnLightTaskbar = Taskbar.IsLight;
+
+        double scale = _numbers.Scale;
 
         if (_body.LayoutTransform is not ScaleTransform current || current.ScaleX != scale)
             _body.LayoutTransform = new ScaleTransform(scale, scale);
 
-        _numbers.IsOnLightTaskbar = Taskbar.IsLight;
-
         int height = (int)Math.Round(ClientSize.Height * scaling);
         int room = Math.Max(0, taskbar.Bounds.Width - (int)Math.Ceiling(ClientSize.Width * scaling));
-        int offset = Math.Min(room, (int)(_viewModel.Offset * scaling));
+        int offset = Math.Clamp((int)((_viewModel.Offset - _numbers.LeftExtension * scale) * scaling), 0, room);
         PixelPoint position = new(taskbar.Bounds.X + offset, taskbar.Bounds.Y + (taskbar.Bounds.Height - height) / 2);
 
         if (Position != position)

@@ -121,6 +121,9 @@ internal sealed partial class PartReadings
             .Where(info => info is not (CardInfo.None or CardInfo.Label or CardInfo.Graph or CardInfo.Apps) && shown.HasFlag(info) && GetText(part, info, settings) != null)
             .ToArray();
 
+        if (settings is TaskbarSettings { Graph: TaskbarGraph.History } && content.HasGraph)
+            content = content with { Samples = GetSamples(part, false) };
+
         if (settings is TaskbarSettings || settings.Detail == CardDetail.Compact)
             return content with { Numbers = CreateNumbers(part, infos, settings), Fill = GetFill(part) };
 
@@ -174,7 +177,7 @@ internal sealed partial class PartReadings
         CardInfo.GraphicsPower => LanguageResources.CardGraphics,
         CardInfo.Peak => LanguageResources.OverlayPeak,
         CardInfo.Apps => LanguageResources.ItemsApps,
-        _ => settings.Detail == CardDetail.Detailed ? LanguageResources.ItemsGraph : LanguageResources.ItemsBar
+        _ => settings.Detail == CardDetail.Detailed || settings is TaskbarSettings { Graph: TaskbarGraph.History } ? LanguageResources.ItemsGraph : LanguageResources.ItemsBar
     };
 
     /// <summary>
@@ -229,7 +232,7 @@ internal sealed partial class PartReadings
     {
         CardInfo main = GetMain(part, infos);
         CardInfo[] others = infos.Where(info => info != main).ToArray();
-        string color = GetColor(part, content);
+        string color = settings.Style.GetNumberColor(part, content.HasLabel);
         List<CardNumber> notes = [];
 
         if (part == HardwarePart.Frames && _game.FramesPerSecond == null)
@@ -243,7 +246,7 @@ internal sealed partial class PartReadings
             notes.Add(new CardNumber(GetMainName(part, main, settings), color));
         }
 
-        notes.AddRange(others.Select(info => new CardNumber(GetNote(part, info, settings), GetColor(part, info, color))));
+        notes.AddRange(others.Select(info => new CardNumber(GetNote(part, info, settings), GetColor(part, info, settings, color))));
 
         return WithLargeNumber(part, main, settings, content, color) with { Notes = notes, Fill = GetFill(part) };
     }
@@ -255,7 +258,7 @@ internal sealed partial class PartReadings
     {
         CardInfo main = GetMain(part, infos);
         List<CardInfo> rows = infos.Where(info => info != main).ToList();
-        string color = GetColor(part, content);
+        string color = settings.Style.GetNumberColor(part, content.HasLabel);
         CardNumber[] notes = [];
 
         if (settings is WidgetSettings)
@@ -277,7 +280,7 @@ internal sealed partial class PartReadings
         if (main == CardInfo.Download)
             rows.Insert(0, main);
 
-        List<CardNumber> numbers = rows.Select(info => new CardNumber(GetText(part, info, settings), GetColor(part, info, color), Label: GetRowName(part, info, settings))).ToList();
+        List<CardNumber> numbers = rows.Select(info => new CardNumber(GetText(part, info, settings), GetColor(part, info, settings, color), Label: GetRowName(part, info, settings))).ToList();
 
         if (settings.GetInfo(part).HasFlag(CardInfo.Apps))
             numbers.AddRange(CreateApps(color));
@@ -316,15 +319,15 @@ internal sealed partial class PartReadings
     /// </summary>
     private CardNumber[] CreateNumbers(HardwarePart part, CardInfo[] infos, CardSettings settings)
     {
-        string color = GetColor(part, settings.GetInfo(part).HasFlag(CardInfo.Label));
+        string color = settings.Style.GetNumberColor(part, settings.GetInfo(part).HasFlag(CardInfo.Label));
 
         CardNumber[] numbers = infos
-            .Select(info => new CardNumber(GetShortText(part, info, settings), GetColor(part, info, color), info == CardInfo.Temperature, info is CardInfo.Download or CardInfo.Upload))
+            .Select(info => new CardNumber(GetShortText(part, info, settings), GetColor(part, info, settings, color), info == CardInfo.Temperature))
             .ToArray();
 
         // The widget shows the name, so a single speed needs no arrow.
         if (infos is [CardInfo.Download] && settings is WidgetSettings)
-            numbers[0] = numbers[0] with { Text = GetText(part, CardInfo.Download, settings), HasArrow = false };
+            numbers[0] = numbers[0] with { Text = GetText(part, CardInfo.Download, settings) };
 
         // Both speeds of the network share one unit if they can.
         if (infos.Length > 1 && infos[0] == CardInfo.Download && infos[1] == CardInfo.Upload)
@@ -349,7 +352,7 @@ internal sealed partial class PartReadings
         {
             Value = value,
             Unit = main == CardInfo.Frames ? " FPS" : unit,
-            ValueColor = GetColor(part, main, color),
+            ValueColor = GetColor(part, main, settings, color),
             IsLong = main == CardInfo.Used && part != HardwarePart.Storage && GetFormat(part, settings) == AmountFormat.UsedAndTotal
         };
     }
@@ -496,14 +499,20 @@ internal sealed partial class PartReadings
         ? (_hardware.Graphics?.MemoryUsed, _hardware.Graphics?.MemoryTotal)
         : (_hardware.Memory?.Used, _hardware.Memory?.Total);
 
-    private static string GetColor(HardwarePart part, PartCardContent content) => GetColor(part, content.HasLabel);
+    private string GetColor(HardwarePart part, CardInfo info, CardSettings settings, string color)
+    {
+        float? temperature = info switch
+        {
+            CardInfo.Temperature => GetTemperature(part),
+            CardInfo.HotSpot => _hardware.Graphics?.HotSpot,
+            _ => null
+        };
 
-    /// <summary>
-    /// Gets the colour for the numbers of a part. Without a label the colour still tells the part.
-    /// </summary>
-    private static string GetColor(HardwarePart part, bool hasLabel) => hasLabel ? ThemePalette.Current.Text : PartCardViewModel.GetColor(part);
+        if (temperature != null && settings.Style.Heat.IsOn)
+            return settings.Style.Heat.GetColor(temperature.Value);
 
-    private string GetColor(HardwarePart part, CardInfo info, string color) => IsHot(part, info) ? ThemePalette.Current.Hot : color;
+        return IsHot(part, info) ? settings.Style.GetHotColor() : color;
+    }
 
     private float? GetTemperature(HardwarePart part) => part switch
     {

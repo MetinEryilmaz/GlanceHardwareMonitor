@@ -100,7 +100,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}"/>
         <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}"/>
     </Style>
-    <Style Selector="Button.primary">
+    <Style Selector="Button.primary, Button.warning">
         <Setter Property="Background" Value="{DynamicResource PartProcessorBrush}"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="CornerRadius" Value="{DynamicResource AppControlRadius}"/>
@@ -115,6 +115,16 @@
     <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource PartProcessorBrush}"/>
         <Setter Property="Foreground" Value="{DynamicResource AppBackgroundBrush}"/>
+        <Setter Property="Opacity" Value="0.88"/>
+    </Style>
+    <Style Selector="Button.warning">
+        <Setter Property="Background" Value="{DynamicResource AppWarningBrush}"/>
+        <!-- The orange is bright in every theme, so its text is always dark. -->
+        <Setter Property="Foreground" Value="#1A1206"/>
+    </Style>
+    <Style Selector="Button.warning:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AppWarningBrush}"/>
+        <Setter Property="Foreground" Value="#1A1206"/>
         <Setter Property="Opacity" Value="0.88"/>
     </Style>
     <Style Selector="Button.row">
