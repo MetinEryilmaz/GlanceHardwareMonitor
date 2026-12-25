@@ -223,6 +223,7 @@ public sealed partial class App : AvaloniaApplication, ISettingsDialogService, I
             _viewModel.Overlay.SettingsChanged += RememberCardSettings;
             _viewModel.Widgets.SettingsChanged += RememberCardSettings;
             _viewModel.Taskbar.SettingsChanged += RememberCardSettings;
+            _viewModel.Themes.Picked += UseTheme;
             _viewModel.Overlay.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName == nameof(OverlayViewModel.IsOpen))
@@ -681,15 +682,24 @@ public sealed partial class App : AvaloniaApplication, ISettingsDialogService, I
     /// <param name="settings">The settings that supply the appearance preferences.</param>
     private void ApplyAppearance(AppSettings settings)
     {
-        RequestedThemeVariant = settings.Theme switch
-        {
-            AppTheme.Light => ThemeVariant.Light,
-            AppTheme.Dark => ThemeVariant.Dark,
-            _ => ThemeVariant.Default
-        };
+        RequestedThemeVariant = ThemeVariants.Get(settings.Theme);
 
         Global.FontManager.GlobalFontFamily = settings.FontFamily;
         Global.FontManager.GlobalFontSize = settings.FontSize;
+    }
+
+    /// <summary>
+    /// Shows and saves the theme that the user picked.
+    /// </summary>
+    /// <param name="theme">The theme.</param>
+    private void UseTheme(AppTheme theme)
+    {
+        _settings = _settings with { Theme = theme };
+        ApplyAppearance(_settings);
+
+        _hasUnsavedSettings = true;
+        _settingsSaveTimer.Stop();
+        _settingsSaveTimer.Start();
     }
 
     /// <summary>

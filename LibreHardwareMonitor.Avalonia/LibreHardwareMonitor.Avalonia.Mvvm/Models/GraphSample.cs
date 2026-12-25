@@ -39,7 +39,10 @@ public enum AppPage
     Widgets,
 
     /// <summary>The preview and the settings of the taskbar display.</summary>
-    Taskbar
+    Taskbar,
+
+    /// <summary>The choice of a theme.</summary>
+    Themes
 }
 
 /// <summary>

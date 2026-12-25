@@ -20,5 +20,15 @@ public enum AppTheme
     /// <summary>
     /// Uses the dark theme.
     /// </summary>
-    Dark
+    Dark,
+
+    /// <summary>
+    /// Uses the soft greys of the dark theme of the Windows Forms application.
+    /// </summary>
+    ClassicDark,
+
+    /// <summary>
+    /// Uses the black background and the bright colours of the black theme of the Windows Forms application.
+    /// </summary>
+    ClassicBlack
 }

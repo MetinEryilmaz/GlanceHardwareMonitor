@@ -1,6 +1,6 @@
 ﻿<!-- SPDX-License-Identifier: MPL-2.0 -->
 
-<!-- The common look of the cards in the overlay and the widgets. They lie on top of other programs, so their colours do not follow the theme. -->
+<!-- The common look of the cards in the overlay and the widgets. They lie on top of other programs, so they stay dark in the light theme. -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="using:LibreHardwareMonitor.Avalonia.UI.Controls">
@@ -14,7 +14,7 @@
         <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
     <Style Selector="TextBlock.hot">
-        <Setter Property="Foreground" Value="#FFAA66"/>
+        <Setter Property="Foreground" Value="{DynamicResource CardHotBrush}"/>
     </Style>
     <Style Selector="Path.icon">
         <Setter Property="StrokeThickness" Value="1.9"/>
@@ -26,18 +26,18 @@
         <Setter Property="HorizontalAlignment" Value="Left"/>
     </Style>
     <Style Selector="Path.line">
-        <Setter Property="Stroke" Value="#F1F3F5"/>
+        <Setter Property="Stroke" Value="{DynamicResource CardTextBrush}"/>
     </Style>
     <Style Selector="Path.line.hot">
-        <Setter Property="Stroke" Value="#FFAA66"/>
+        <Setter Property="Stroke" Value="{DynamicResource CardHotBrush}"/>
     </Style>
     <Style Selector="controls|LoadTemperatureGraph">
-        <Setter Property="TemperatureBrush" Value="#F1F3F5"/>
+        <Setter Property="TemperatureBrush" Value="{DynamicResource CardTextBrush}"/>
     </Style>
     <Style Selector="controls|LoadTemperatureGraph.hot">
-        <Setter Property="TemperatureBrush" Value="#FFAA66"/>
+        <Setter Property="TemperatureBrush" Value="{DynamicResource CardHotBrush}"/>
     </Style>
     <Style Selector="TextBlock.label">
-        <Setter Property="Foreground" Value="#B9C0C6"/>
+        <Setter Property="Foreground" Value="{DynamicResource CardSoftTextBrush}"/>
     </Style>
 </Styles>

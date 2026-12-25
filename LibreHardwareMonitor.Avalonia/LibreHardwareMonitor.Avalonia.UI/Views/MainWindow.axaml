@@ -40,12 +40,13 @@
                 <Button Classes="navigation" Classes.selected="{Binding IsWidgetsPage}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static models:AppPage.Widgets}" Content="{DynamicResource NavWidgets}"/>
                 <Button Classes="navigation" Classes.selected="{Binding IsOverlayPage}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static models:AppPage.Overlay}" Content="{DynamicResource NavOverlay}"/>
                 <Button IsVisible="{Binding Taskbar.IsSupported}" Classes="navigation" Classes.selected="{Binding IsTaskbarPage}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static models:AppPage.Taskbar}" Content="{DynamicResource NavTaskbar}"/>
+                <Button Classes="navigation" Classes.selected="{Binding IsThemesPage}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static models:AppPage.Themes}" Content="{DynamicResource NavThemes}"/>
                 <Button Classes="navigation" Command="{Binding OpenSettingsCommand}" Content="{DynamicResource NavSettings}"/>
             </StackPanel>
         </Border>
 
         <Grid Grid.Column="1" RowDefinitions="Auto,*">
-            <Border Margin="28,24,28,0" Padding="16,12" CornerRadius="10" BorderBrush="{DynamicResource TemperatureHotBrush}" BorderThickness="1" IsVisible="{Binding HasError}">
+            <Border Margin="28,24,28,0" Padding="16,12" CornerRadius="{DynamicResource AppCardRadius}" BorderBrush="{DynamicResource TemperatureHotBrush}" BorderThickness="1" IsVisible="{Binding HasError}">
                 <TextBlock Classes="body" Text="{Binding Status}" TextWrapping="Wrap"/>
             </Border>
 
@@ -54,6 +55,8 @@
             <views:WidgetsPage Grid.Row="1" DataContext="{Binding Widgets}" IsVisible="{Binding #WindowRoot.((vm:MainWindowViewModel)DataContext).IsWidgetsPage}"/>
             <views:OverlayPage Grid.Row="1" DataContext="{Binding Overlay}" IsVisible="{Binding #WindowRoot.((vm:MainWindowViewModel)DataContext).IsOverlayPage}"/>
             <views:TaskbarPage Grid.Row="1" DataContext="{Binding Taskbar}" IsVisible="{Binding #WindowRoot.((vm:MainWindowViewModel)DataContext).IsTaskbarPage}"/>
+
+            <views:ThemesPage Grid.Row="1" DataContext="{Binding Themes}" IsVisible="{Binding #WindowRoot.((vm:MainWindowViewModel)DataContext).IsThemesPage}"/>
 
             <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding IsAppsPage}">
                 <StackPanel Margin="28,24,28,28" Spacing="16">

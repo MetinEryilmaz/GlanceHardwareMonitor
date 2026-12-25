@@ -2,6 +2,8 @@
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
+using LibreHardwareMonitor.Avalonia.Mvvm.Models;
+
 namespace LibreHardwareMonitor.Avalonia.Mvvm.ViewModels;
 
 /// <summary>
@@ -17,7 +19,7 @@ public sealed record CardNumber(string Text, string Color, bool IsTemperature = 
     /// <summary>
     /// A place without a number.
     /// </summary>
-    public static readonly CardNumber Empty = new(null, "#F1F3F5");
+    public static CardNumber Empty => new(null, ThemePalette.Current.Text);
 }
 
 /// <summary>

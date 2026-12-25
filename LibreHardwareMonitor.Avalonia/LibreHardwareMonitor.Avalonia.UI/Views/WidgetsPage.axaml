@@ -19,7 +19,7 @@
 
             <controls:TwoColumnPanel SideWidth="390" StackBelow="900">
                 <StackPanel Spacing="16">
-                    <Border CornerRadius="10" ClipToBounds="True">
+                    <Border CornerRadius="{DynamicResource AppCardRadius}" ClipToBounds="True">
                         <Viewbox Stretch="Uniform">
                             <Panel Width="1280" Height="720" ClipToBounds="True">
                                 <views:DesktopPicture/>

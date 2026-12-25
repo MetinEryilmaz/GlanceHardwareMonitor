@@ -20,11 +20,6 @@ internal sealed partial class PartReadings
     private const string NoFrames = "--";
 
     /// <summary>
-    /// The colour of a temperature at or above its limit.
-    /// </summary>
-    private const string HotColor = "#FFAA66";
-
-    /// <summary>
     /// The smallest speed that fills the network graph. Keeps tiny background traffic from looking busy.
     /// </summary>
     private const float NetworkFullScale = 1024 * 1024;
@@ -506,9 +501,9 @@ internal sealed partial class PartReadings
     /// <summary>
     /// Gets the colour for the numbers of a part. Without a label the colour still tells the part.
     /// </summary>
-    private static string GetColor(HardwarePart part, bool hasLabel) => hasLabel ? CardNumber.Empty.Color : PartCardViewModel.GetColor(part);
+    private static string GetColor(HardwarePart part, bool hasLabel) => hasLabel ? ThemePalette.Current.Text : PartCardViewModel.GetColor(part);
 
-    private string GetColor(HardwarePart part, CardInfo info, string color) => IsHot(part, info) ? HotColor : color;
+    private string GetColor(HardwarePart part, CardInfo info, string color) => IsHot(part, info) ? ThemePalette.Current.Hot : color;
 
     private float? GetTemperature(HardwarePart part) => part switch
     {

@@ -77,6 +77,9 @@ public sealed class MainWindowViewModel : ObservableObject
         Widgets = new WidgetsViewModel(settings.Widgets, _readings);
         Taskbar = new TaskbarViewModel(settings.Taskbar, _readings);
 
+        Themes = new ThemesViewModel(settings.Theme);
+        Themes.Picked += UseColors;
+
         ApplySettings(settings);
     }
 
@@ -109,6 +112,11 @@ public sealed class MainWindowViewModel : ObservableObject
     /// Gets the taskbar display and its settings.
     /// </summary>
     public TaskbarViewModel Taskbar { get; }
+
+    /// <summary>
+    /// Gets the choice of a theme.
+    /// </summary>
+    public ThemesViewModel Themes { get; }
 
     /// <summary>
     /// Gets the largest app groups for the dashboard.
@@ -178,6 +186,7 @@ public sealed class MainWindowViewModel : ObservableObject
             OnPropertyChanged(nameof(IsOverlayPage));
             OnPropertyChanged(nameof(IsWidgetsPage));
             OnPropertyChanged(nameof(IsTaskbarPage));
+            OnPropertyChanged(nameof(IsThemesPage));
         }
     }
 
@@ -198,6 +207,9 @@ public sealed class MainWindowViewModel : ObservableObject
 
     /// <summary>Gets whether the page of the taskbar display is open.</summary>
     public bool IsTaskbarPage => Page == AppPage.Taskbar;
+
+    /// <summary>Gets whether the choice of a theme is open.</summary>
+    public bool IsThemesPage => Page == AppPage.Themes;
 
     /// <summary>Gets whether the open page shows the running apps.</summary>
     public bool NeedsAppUsage => IsWindowShown && (IsDashboardPage || IsAppsPage);
@@ -268,7 +280,7 @@ public sealed class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Sets column visibility and the temperature unit. Reconciles the cached snapshot if the unit changes.
+    /// Sets column visibility, the theme and the temperature unit. Reconciles the cached snapshot if the unit changes.
     /// </summary>
     /// <param name="settings">The column visibility and temperature preferences.</param>
     public void ApplySettings(AppSettings settings)
@@ -278,6 +290,9 @@ public sealed class MainWindowViewModel : ObservableObject
         ShowMaxColumn = settings.ShowMaxColumn;
 
         Dashboard.TemperatureUnit = settings.TemperatureUnit;
+
+        Themes.Show(settings.Theme);
+        UseColors(settings.Theme);
 
         _readings.TemperatureUnit = settings.TemperatureUnit;
         UpdateCards();
@@ -349,6 +364,25 @@ public sealed class MainWindowViewModel : ObservableObject
     /// <param name="snapshot">The reading.</param>
     public void Apply(GameSnapshot snapshot) => Overlay.Apply(snapshot);
 
+    /// <summary>
+    /// Gives readings and apps the colours of a theme.
+    /// </summary>
+    private void UseColors(AppTheme theme)
+    {
+        ThemePalette palette = ThemePalette.Get(theme);
+
+        if (ThemePalette.Current == palette)
+            return;
+
+        ThemePalette.Current = palette;
+
+        Overlay.RefreshColors();
+        Widgets.RefreshColors();
+        Taskbar.RefreshColors();
+        DashboardApps.Refresh();
+        AllApps.Refresh();
+    }
+
     // The first readings after the start can be incomplete.
     private bool IsProcessorTemperatureMissing => OperatingSystem.IsWindows() && _missingTemperatures >= 3;
 
@@ -411,6 +445,7 @@ public sealed class MainWindowViewModel : ObservableObject
         Overlay.Refresh();
         Widgets.Refresh();
         Taskbar.Refresh();
+        Themes.Refresh();
 
         if (_latestSnapshot != null)
             _tree.Reconcile(Hardware, _latestSnapshot.Roots);

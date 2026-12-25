@@ -8,7 +8,7 @@
              xmlns:vm="using:LibreHardwareMonitor.Avalonia.Mvvm.ViewModels"
              x:Name="Grid"
              x:DataType="vm:PartCardsViewModel"
-             Foreground="#F1F3F5">
+             Foreground="{DynamicResource CardTextBrush}">
     <UserControl.Resources>
         <converters:HexBrushConverter x:Key="HexBrush"/>
         <converters:HardwarePartIconConverter x:Key="PartIcon"/>
@@ -59,7 +59,7 @@
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:PartCardGroup">
-                <Border CornerRadius="10" ClipToBounds="True">
+                <Border CornerRadius="{DynamicResource WidgetCardRadius}" ClipToBounds="True">
                     <ItemsControl ItemsSource="{Binding Cards}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>

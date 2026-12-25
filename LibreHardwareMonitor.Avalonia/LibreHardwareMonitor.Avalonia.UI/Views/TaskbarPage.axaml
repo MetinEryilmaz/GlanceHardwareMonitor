@@ -19,7 +19,7 @@
             </DockPanel>
 
             <!-- The left end of a taskbar at twice its size. -->
-            <Border CornerRadius="10" ClipToBounds="True" Background="#202020" Height="96">
+            <Border CornerRadius="{DynamicResource AppCardRadius}" BoxShadow="{DynamicResource AppCardShadow}" ClipToBounds="True" Background="#202020" Height="96">
                 <LayoutTransformControl HorizontalAlignment="Left" VerticalAlignment="Center">
                     <LayoutTransformControl.LayoutTransform>
                         <ScaleTransform ScaleX="2" ScaleY="2"/>

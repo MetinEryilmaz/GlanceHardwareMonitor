@@ -1,0 +1,44 @@
+﻿<!-- SPDX-License-Identifier: MPL-2.0 -->
+
+<UserControl x:Class="LibreHardwareMonitor.Avalonia.UI.Views.ThemesPage"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="using:LibreHardwareMonitor.Avalonia.UI.Converters"
+             xmlns:views="using:LibreHardwareMonitor.Avalonia.UI.Views"
+             xmlns:vm="using:LibreHardwareMonitor.Avalonia.Mvvm.ViewModels"
+             x:DataType="vm:ThemesViewModel">
+    <UserControl.Resources>
+        <converters:ThemePreviewConverter x:Key="ThemePreview"/>
+    </UserControl.Resources>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="28,24,28,28" Spacing="16">
+            <TextBlock Classes="body page" MinHeight="44" Padding="0,6,0,0" Text="{DynamicResource NavThemes}"/>
+            <TextBlock Classes="body muted" Text="{DynamicResource ThemesNote}" TextWrapping="Wrap"/>
+
+            <ItemsControl ItemsSource="{Binding Choices}" AutomationProperties.Name="{DynamicResource NavThemes}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel ItemSpacing="16" LineSpacing="16"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ThemeChoiceViewModel">
+                        <RadioButton Classes="theme" Width="320" GroupName="Theme" IsChecked="{Binding IsSelected}"
+                                     AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding Note}">
+                            <StackPanel>
+                                <ThemeVariantScope RequestedThemeVariant="{Binding Theme, Converter={StaticResource ThemePreview}}">
+                                    <views:ThemePreview Height="168"/>
+                                </ThemeVariantScope>
+                                <StackPanel Margin="16,12,16,16" Spacing="4">
+                                    <TextBlock Classes="body title" Text="{Binding Name}"/>
+                                    <TextBlock Classes="body small muted" Text="{Binding Note}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </RadioButton>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

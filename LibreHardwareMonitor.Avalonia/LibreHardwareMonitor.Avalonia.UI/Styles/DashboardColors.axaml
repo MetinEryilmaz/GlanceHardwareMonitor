@@ -1,7 +1,8 @@
 ﻿<!-- SPDX-License-Identifier: MPL-2.0 -->
 
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:services="using:LibreHardwareMonitor.Avalonia.UI.Services">
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Dark">
             <SolidColorBrush x:Key="AppBackgroundBrush" Color="#101214"/>
@@ -22,6 +23,7 @@
             <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#74B9FF"/>
             <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#74B9FF"/>
             <SolidColorBrush x:Key="PartGraphicsBrush" Color="#A5D86A"/>
+            <SolidColorBrush x:Key="PartMemoryBrush" Color="#C3B1FF"/>
             <SolidColorBrush x:Key="PartStorageBrush" Color="#F29CC3"/>
             <SolidColorBrush x:Key="PartNetworkBrush" Color="#4FD1C5"/>
             <SolidColorBrush x:Key="TemperatureCoolBrush" Color="#7FD6C2"/>
@@ -47,11 +49,197 @@
             <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#1F6FBF"/>
             <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#1F6FBF"/>
             <SolidColorBrush x:Key="PartGraphicsBrush" Color="#4C7F16"/>
+            <SolidColorBrush x:Key="PartMemoryBrush" Color="#7350C8"/>
             <SolidColorBrush x:Key="PartStorageBrush" Color="#B83F78"/>
             <SolidColorBrush x:Key="PartNetworkBrush" Color="#0F7F75"/>
             <SolidColorBrush x:Key="TemperatureCoolBrush" Color="#17806A"/>
             <SolidColorBrush x:Key="TemperatureWarmBrush" Color="#8A6A00"/>
             <SolidColorBrush x:Key="TemperatureHotBrush" Color="#B85300"/>
+        </ResourceDictionary>
+        <!-- The dark theme of the Windows Forms application -->
+        <ResourceDictionary x:Key="{x:Static services:ThemeVariants.ClassicDark}">
+            <SolidColorBrush x:Key="AppBackgroundBrush" Color="#1E1E1E"/>
+            <SolidColorBrush x:Key="AppNavigationBrush" Color="#191919"/>
+            <SolidColorBrush x:Key="AppSelectedBrush" Color="#2D2D2D"/>
+            <SolidColorBrush x:Key="AppCardBrush" Color="#262626"/>
+            <SolidColorBrush x:Key="AppTrackBrush" Color="#3A3A3A"/>
+            <SolidColorBrush x:Key="AppLineBrush" Color="#353535"/>
+            <SolidColorBrush x:Key="AppBorderBrush" Color="#4A4A4A"/>
+            <SolidColorBrush x:Key="AppTextBrush" Color="#E9E9E9"/>
+            <SolidColorBrush x:Key="AppSoftTextBrush" Color="#CFCFCF"/>
+            <SolidColorBrush x:Key="AppMutedTextBrush" Color="#A6A6A6"/>
+            <SolidColorBrush x:Key="PartProcessorBrush" Color="#82AAFF"/>
+            <SolidColorBrush x:Key="SliderTrackValueFill" Color="#82AAFF"/>
+            <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#82AAFF"/>
+            <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#82AAFF"/>
+            <SolidColorBrush x:Key="SliderThumbBackground" Color="#82AAFF"/>
+            <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#82AAFF"/>
+            <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#82AAFF"/>
+            <SolidColorBrush x:Key="PartGraphicsBrush" Color="#C3E88D"/>
+            <SolidColorBrush x:Key="PartMemoryBrush" Color="#C792EA"/>
+            <SolidColorBrush x:Key="PartStorageBrush" Color="#FFCB6B"/>
+            <SolidColorBrush x:Key="PartNetworkBrush" Color="#73D1C8"/>
+            <SolidColorBrush x:Key="TemperatureCoolBrush" Color="#73D1C8"/>
+            <SolidColorBrush x:Key="TemperatureWarmBrush" Color="#FFCB6B"/>
+            <SolidColorBrush x:Key="TemperatureHotBrush" Color="#FF8794"/>
+            <SolidColorBrush x:Key="CardTextBrush" Color="#E9E9E9"/>
+            <SolidColorBrush x:Key="CardSoftTextBrush" Color="#B8B8B8"/>
+            <SolidColorBrush x:Key="CardHotBrush" Color="#FF8794"/>
+
+            <!-- Lines and corners -->
+            <BoxShadows x:Key="AppCardShadow">inset 0 0 0 1 #454545</BoxShadows>
+            <CornerRadius x:Key="AppCardRadius">2</CornerRadius>
+            <CornerRadius x:Key="AppSegmentsRadius">2</CornerRadius>
+            <CornerRadius x:Key="AppControlRadius">2</CornerRadius>
+            <CornerRadius x:Key="AppDotRadius">2</CornerRadius>
+            <CornerRadius x:Key="AppBarRadius">2</CornerRadius>
+            <CornerRadius x:Key="AppSwitchRadius">2</CornerRadius>
+            <CornerRadius x:Key="AppKnobRadius">2</CornerRadius>
+            <CornerRadius x:Key="StripCardRadius">2</CornerRadius>
+            <CornerRadius x:Key="WidgetCardRadius">2</CornerRadius>
+            <CornerRadius x:Key="ControlCornerRadius">2</CornerRadius>
+            <CornerRadius x:Key="OverlayCornerRadius">2</CornerRadius>
+
+            <!-- Settings dialog, menus and sensor tree -->
+            <Color x:Key="SystemAccentColor">#82AAFF</Color>
+            <SolidColorBrush x:Key="SystemRegionBrush" Color="#1E1E1E"/>
+            <SolidColorBrush x:Key="SystemControlBackgroundAltHighBrush" Color="#1E1E1E"/>
+            <SolidColorBrush x:Key="SystemControlHighlightAccentBrush" Color="#82AAFF"/>
+            <SolidColorBrush x:Key="SystemControlForegroundBaseHighBrush" Color="#E9E9E9"/>
+            <SolidColorBrush x:Key="SystemControlForegroundBaseLowBrush" Color="#3A3A3A"/>
+            <SolidColorBrush x:Key="TextControlBackground" Color="#262626"/>
+            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#262626"/>
+            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#262626"/>
+            <SolidColorBrush x:Key="TextControlBorderBrush" Color="#4A4A4A"/>
+            <SolidColorBrush x:Key="ComboBoxBackground" Color="#262626"/>
+            <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#2D2D2D"/>
+            <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#4A4A4A"/>
+            <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#262626"/>
+            <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#4A4A4A"/>
+            <SolidColorBrush x:Key="ButtonBackground" Color="#2D2D2D"/>
+            <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#4A4A4A"/>
+            <SolidColorBrush x:Key="AccentButtonBackground" Color="#82AAFF"/>
+            <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#82AAFF"/>
+            <SolidColorBrush x:Key="AccentButtonForeground" Color="#1E1E1E"/>
+            <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#1E1E1E"/>
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#82AAFF"/>
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#1E1E1E"/>
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#1E1E1E"/>
+            <SolidColorBrush x:Key="ToolTipBackground" Color="#262626"/>
+            <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#4A4A4A"/>
+            <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#262626"/>
+            <SolidColorBrush x:Key="SystemControlHighlightListAccentLowBrush" Color="#3A3A3A"/>
+            <SolidColorBrush x:Key="SystemControlHighlightListAccentMediumBrush" Color="#3A3A3A"/>
+            <SolidColorBrush x:Key="SystemControlHighlightListAccentHighBrush" Color="#3A3A3A"/>
+            <SolidColorBrush x:Key="SystemControlBackgroundChromeMediumLowBrush" Color="#191919"/>
+            <SolidColorBrush x:Key="SystemControlPageBackgroundChromeMediumLowBrush" Color="#191919"/>
+            <SolidColorBrush x:Key="SystemControlPageBackgroundChromeLowBrush" Color="#191919"/>
+            <SolidColorBrush x:Key="SystemControlBackgroundChromeMediumBrush" Color="#191919"/>
+            <SolidColorBrush x:Key="SplitViewPaneBackground" Color="#191919"/>
+            <CornerRadius x:Key="AppSliderRadius">2</CornerRadius>
+            <SolidColorBrush x:Key="TreeDataGridSelectedCellBackgroundBrush" Color="#3A3A3A"/>
+            <SolidColorBrush x:Key="TreeDataGridGridLinesBrush" Color="#353535"/>
+        </ResourceDictionary>
+        <!-- The black theme of the Windows Forms application -->
+        <ResourceDictionary x:Key="{x:Static services:ThemeVariants.ClassicBlack}">
+            <SolidColorBrush x:Key="AppBackgroundBrush" Color="#000000"/>
+            <SolidColorBrush x:Key="AppNavigationBrush" Color="#000000"/>
+            <SolidColorBrush x:Key="AppSelectedBrush" Color="#151833"/>
+            <SolidColorBrush x:Key="AppCardBrush" Color="#000000"/>
+            <SolidColorBrush x:Key="AppTrackBrush" Color="#212121"/>
+            <SolidColorBrush x:Key="AppLineBrush" Color="#212121"/>
+            <SolidColorBrush x:Key="AppBorderBrush" Color="#494949"/>
+            <SolidColorBrush x:Key="AppTextBrush" Color="#DADADA"/>
+            <SolidColorBrush x:Key="AppSoftTextBrush" Color="#C4C4C4"/>
+            <SolidColorBrush x:Key="AppMutedTextBrush" Color="#9A9A9A"/>
+            <SolidColorBrush x:Key="PartProcessorBrush" Color="#00E1FD"/>
+            <SolidColorBrush x:Key="SliderTrackValueFill" Color="#00E1FD"/>
+            <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#00E1FD"/>
+            <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#00E1FD"/>
+            <SolidColorBrush x:Key="SliderThumbBackground" Color="#00E1FD"/>
+            <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#00E1FD"/>
+            <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#00E1FD"/>
+            <SolidColorBrush x:Key="PartGraphicsBrush" Color="#00FF5B"/>
+            <SolidColorBrush x:Key="PartMemoryBrush" Color="#FF2CDF"/>
+            <SolidColorBrush x:Key="PartStorageBrush" Color="#FFE53B"/>
+            <SolidColorBrush x:Key="PartNetworkBrush" Color="#7B78FF"/>
+            <SolidColorBrush x:Key="TemperatureCoolBrush" Color="#00FF5B"/>
+            <SolidColorBrush x:Key="TemperatureWarmBrush" Color="#FFE53B"/>
+            <SolidColorBrush x:Key="TemperatureHotBrush" Color="#FF5C5C"/>
+            <SolidColorBrush x:Key="CardTextBrush" Color="#DADADA"/>
+            <SolidColorBrush x:Key="CardSoftTextBrush" Color="#A8A8A8"/>
+            <SolidColorBrush x:Key="CardHotBrush" Color="#FF5C5C"/>
+
+            <!-- Lines and corners -->
+            <BoxShadows x:Key="AppCardShadow">inset 0 0 0 1 #494949</BoxShadows>
+            <CornerRadius x:Key="AppCardRadius">0</CornerRadius>
+            <CornerRadius x:Key="AppSegmentsRadius">0</CornerRadius>
+            <CornerRadius x:Key="AppControlRadius">0</CornerRadius>
+            <CornerRadius x:Key="AppDotRadius">0</CornerRadius>
+            <CornerRadius x:Key="AppBarRadius">0</CornerRadius>
+            <CornerRadius x:Key="AppSwitchRadius">0</CornerRadius>
+            <CornerRadius x:Key="AppKnobRadius">0</CornerRadius>
+            <CornerRadius x:Key="StripCardRadius">0</CornerRadius>
+            <CornerRadius x:Key="WidgetCardRadius">0</CornerRadius>
+            <CornerRadius x:Key="ControlCornerRadius">0</CornerRadius>
+            <CornerRadius x:Key="OverlayCornerRadius">0</CornerRadius>
+
+            <!-- Settings dialog, menus and sensor tree -->
+            <Color x:Key="SystemAccentColor">#00E1FD</Color>
+            <SolidColorBrush x:Key="SystemRegionBrush" Color="#000000"/>
+            <SolidColorBrush x:Key="SystemControlBackgroundAltHighBrush" Color="#000000"/>
+            <SolidColorBrush x:Key="SystemControlHighlightAccentBrush" Color="#00E1FD"/>
+            <SolidColorBrush x:Key="SystemControlForegroundBaseHighBrush" Color="#DADADA"/>
+            <SolidColorBrush x:Key="SystemControlForegroundBaseLowBrush" Color="#212121"/>
+            <SolidColorBrush x:Key="TextControlBackground" Color="#0C0C0C"/>
+            <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#0C0C0C"/>
+            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#0C0C0C"/>
+            <SolidColorBrush x:Key="TextControlBorderBrush" Color="#494949"/>
+            <SolidColorBrush x:Key="ComboBoxBackground" Color="#0C0C0C"/>
+            <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#151833"/>
+            <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#494949"/>
+            <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#0C0C0C"/>
+            <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#494949"/>
+            <SolidColorBrush x:Key="ButtonBackground" Color="#151833"/>
+            <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#494949"/>
+            <SolidColorBrush x:Key="AccentButtonBackground" Color="#00E1FD"/>
+            <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#00E1FD"/>
+            <SolidColorBrush x:Key="AccentButtonForeground" Color="#000000"/>
+            <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#000000"/>
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#00E1FD"/>
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#000000"/>
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#000000"/>
+            <SolidColorBrush x:Key="ToolTipBackground" Color="#0C0C0C"/>
+            <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#494949"/>
+            <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#0C0C0C"/>
+            <SolidColorBrush x:Key="SystemControlHighlightListAccentLowBrush" Color="#262B52"/>
+            <SolidColorBrush x:Key="SystemControlHighlightListAccentMediumBrush" Color="#262B52"/>
+            <SolidColorBrush x:Key="SystemControlHighlightListAccentHighBrush" Color="#262B52"/>
+            <SolidColorBrush x:Key="SystemControlBackgroundChromeMediumLowBrush" Color="#000000"/>
+            <SolidColorBrush x:Key="SystemControlPageBackgroundChromeMediumLowBrush" Color="#000000"/>
+            <SolidColorBrush x:Key="SystemControlPageBackgroundChromeLowBrush" Color="#000000"/>
+            <SolidColorBrush x:Key="SystemControlBackgroundChromeMediumBrush" Color="#000000"/>
+            <SolidColorBrush x:Key="SplitViewPaneBackground" Color="#000000"/>
+            <CornerRadius x:Key="AppSliderRadius">0</CornerRadius>
+            <SolidColorBrush x:Key="TreeDataGridSelectedCellBackgroundBrush" Color="#151833"/>
+            <SolidColorBrush x:Key="TreeDataGridGridLinesBrush" Color="#212121"/>
+        </ResourceDictionary>
+        <!-- Everything that the light and the dark theme have in common. The cards of the overlay and the widgets lie on top of other programs and stay dark. -->
+        <ResourceDictionary x:Key="Default">
+            <SolidColorBrush x:Key="CardTextBrush" Color="#F1F3F5"/>
+            <SolidColorBrush x:Key="CardSoftTextBrush" Color="#B9C0C6"/>
+            <SolidColorBrush x:Key="CardHotBrush" Color="#FFAA66"/>
+            <BoxShadows x:Key="AppCardShadow">none</BoxShadows>
+            <CornerRadius x:Key="AppCardRadius">10</CornerRadius>
+            <CornerRadius x:Key="AppSegmentsRadius">8</CornerRadius>
+            <CornerRadius x:Key="AppControlRadius">6</CornerRadius>
+            <CornerRadius x:Key="AppDotRadius">3</CornerRadius>
+            <CornerRadius x:Key="AppBarRadius">3</CornerRadius>
+            <CornerRadius x:Key="AppSwitchRadius">11</CornerRadius>
+            <CornerRadius x:Key="AppKnobRadius">8</CornerRadius>
+            <CornerRadius x:Key="AppSliderRadius">10</CornerRadius>
+            <CornerRadius x:Key="StripCardRadius">9</CornerRadius>
+            <CornerRadius x:Key="WidgetCardRadius">10</CornerRadius>
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 </ResourceDictionary>

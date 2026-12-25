@@ -212,10 +212,7 @@ internal sealed record AppUsageRow(string Key,
 /// </summary>
 public sealed class AppUsageViewModel : ObservableObject
 {
-    private const string WindowsColor = "#9DB4C8";
-    private const string OtherColor = "#5F6A75";
     private const double SmallestShare = 0.004;
-    private const string SharedColor = "#7F8993";
     private const string OtherKey = "other";
 
     /// <summary>
@@ -229,25 +226,13 @@ public sealed class AppUsageViewModel : ObservableObject
     private static readonly TimeSpan ReleaseTextIsFresh = TimeSpan.FromSeconds(30);
 
     /// <summary>
-    /// The colours of well-known apps, so that they stay the same between starts.
+    /// The first colours of a theme belong to well-known apps, so that they stay the same between starts.
     /// </summary>
-    private static readonly Dictionary<string, string> KnownColors = new()
-    {
-        ["unity"] = "#74B9FF",
-        ["claude"] = "#C3B1FF",
-        ["opera"] = "#7FD6C2",
-        ["discord"] = "#5F8FD9",
-        ["steam"] = "#F29CC3"
-    };
-
-    /// <summary>
-    /// The colours for other apps. Leaves out orange, which marks hot parts.
-    /// </summary>
-    private static readonly string[] FreeColors = { "#F2D06B", "#A5D86A", "#4FD1C5", "#E3A6F0", "#7E9CC0", "#8CA4FF", "#C9B79C", "#6FBF8B" };
+    private static readonly string[] KnownApps = ["unity", "claude", "opera", "discord", "steam"];
 
     private readonly int _maximumGroups;
     private readonly HashSet<string> _expanded = new();
-    private readonly Dictionary<string, string> _colors = new();
+    private readonly Dictionary<string, int> _colors = new();
 
     private List<string> _order = new();
     private AppUsageSnapshot _latest;
@@ -343,7 +328,7 @@ public sealed class AppUsageViewModel : ObservableObject
 
             if (group.Kind == AppGroupKind.Shared && smallShares > 0)
             {
-                segments.Add(new StackedBarSegment(smallShares, 0, OtherColor));
+                segments.Add(new StackedBarSegment(smallShares, 0, ThemePalette.Current.OtherApps));
                 smallShares = 0;
             }
 
@@ -402,10 +387,10 @@ public sealed class AppUsageViewModel : ObservableObject
                 .Select(group => new AppUsageEntry($"{OtherKey}/{group.Key}", group.Name, null, group.Usage, group.Apps.SelectMany(app => app.Processes).ToList()))
                 .ToList();
 
-            result.Add((new AppUsageGroup(OtherKey, LanguageResources.AppsOther, AppGroupKind.App, Sum(rest), apps), OtherColor));
+            result.Add((new AppUsageGroup(OtherKey, LanguageResources.AppsOther, AppGroupKind.App, Sum(rest), apps), ThemePalette.Current.OtherApps));
         }
 
-        result.AddRange(_latest.Groups.Where(group => group.Kind == AppGroupKind.Shared).Select(group => (group, SharedColor)));
+        result.AddRange(_latest.Groups.Where(group => group.Kind == AppGroupKind.Shared).Select(group => (group, ThemePalette.Current.Shared)));
 
         return result;
     }
@@ -439,12 +424,15 @@ public sealed class AppUsageViewModel : ObservableObject
     private string GetColor(AppUsageGroup group)
     {
         if (group.Kind == AppGroupKind.Windows)
-            return WindowsColor;
+            return ThemePalette.Current.Windows;
 
-        if (KnownColors.TryGetValue(group.Key, out string color) || _colors.TryGetValue(group.Key, out color))
-            return color;
+        IReadOnlyList<string> colors = ThemePalette.Current.Apps;
+        int color = Array.IndexOf(KnownApps, group.Key);
 
-        return _colors[group.Key] = FreeColors[_colors.Count % FreeColors.Length];
+        if (color < 0 && !_colors.TryGetValue(group.Key, out color))
+            _colors[group.Key] = color = KnownApps.Length + _colors.Count % (colors.Count - KnownApps.Length);
+
+        return colors[color];
     }
 
     private void AddRows(List<AppUsageRow> rows, AppUsageGroup group, string color)

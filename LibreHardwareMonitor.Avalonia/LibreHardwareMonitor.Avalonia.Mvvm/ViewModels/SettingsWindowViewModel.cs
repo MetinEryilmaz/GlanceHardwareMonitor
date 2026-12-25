@@ -110,12 +110,7 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
             _ => CultureInfo.GetCultureInfo(language).NativeName
         });
 
-        ThemeOptions = CreateChoices(Enum.GetValues<AppTheme>(), theme => theme switch
-        {
-            AppTheme.Light => LanguageResources.SettingsLight,
-            AppTheme.Dark => LanguageResources.SettingsDark,
-            _ => LanguageResources.SettingsSystem
-        });
+        ThemeOptions = CreateChoices(Enum.GetValues<AppTheme>(), ThemeChoiceViewModel.GetName);
 
         FontFamilies = CreateChoices(fontFamilies, font => font);
 

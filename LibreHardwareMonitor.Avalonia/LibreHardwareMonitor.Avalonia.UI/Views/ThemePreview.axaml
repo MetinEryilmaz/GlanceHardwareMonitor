@@ -1,0 +1,73 @@
+﻿<!-- SPDX-License-Identifier: MPL-2.0 -->
+
+<!-- A small dashboard with example numbers. Its colours come from the theme around it. -->
+<UserControl x:Class="LibreHardwareMonitor.Avalonia.UI.Views.ThemePreview"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             IsHitTestVisible="False"
+             AutomationProperties.AccessibilityView="Raw">
+    <UserControl.Styles>
+        <Style Selector="Rectangle.menu">
+            <Setter Property="Height" Value="4"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="Fill" Value="{DynamicResource AppMutedTextBrush}"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid ColumnDefinitions="56,*" Background="{DynamicResource AppBackgroundBrush}">
+        <Border Background="{DynamicResource AppNavigationBrush}" Padding="6,12">
+            <StackPanel Spacing="3">
+                <Border Background="{DynamicResource AppSelectedBrush}" CornerRadius="{DynamicResource AppControlRadius}" Height="16" Padding="6,0">
+                    <Rectangle Classes="menu" Width="28" Fill="{DynamicResource AppTextBrush}"/>
+                </Border>
+                <Border Height="16" Padding="6,0"><Rectangle Classes="menu" Width="20"/></Border>
+                <Border Height="16" Padding="6,0"><Rectangle Classes="menu" Width="26"/></Border>
+                <Border Height="16" Padding="6,0"><Rectangle Classes="menu" Width="18"/></Border>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Column="1" Margin="12" Spacing="10">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Border Grid.Column="0" Classes="card" Padding="0" Height="104">
+                    <Grid RowDefinitions="Auto,*">
+                        <StackPanel Margin="10,8,10,0" Spacing="1">
+                            <TextBlock FontSize="10" Foreground="{DynamicResource PartProcessorBrush}" Text="CPU"/>
+                            <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource AppTextBrush}" Text="46°"/>
+                        </StackPanel>
+                        <Viewbox Grid.Row="1" Stretch="Fill">
+                            <Canvas Width="94" Height="40">
+                                <Path Data="M0 40V32H6V40Z M8 40V28H14V40Z M16 40V31H22V40Z M24 40V24H30V40Z M32 40V18H38V40Z M40 40V26H46V40Z M48 40V30H54V40Z M56 40V22H62V40Z M64 40V14H70V40Z M72 40V20H78V40Z M80 40V27H86V40Z M88 40V23H94V40Z" Fill="{DynamicResource PartProcessorBrush}" Opacity="0.6"/>
+                                <Path Data="M0 22 L12 20 L26 23 L40 14 L52 17 L66 9 L80 13 L94 11" Stroke="{DynamicResource AppTextBrush}" StrokeThickness="2" StrokeJoin="Round"/>
+                            </Canvas>
+                        </Viewbox>
+                    </Grid>
+                </Border>
+                <Border Grid.Column="1" Classes="card" Padding="0" Height="104">
+                    <Grid RowDefinitions="Auto,*">
+                        <StackPanel Margin="10,8,10,0" Spacing="1">
+                            <TextBlock FontSize="10" Foreground="{DynamicResource PartGraphicsBrush}" Text="GPU"/>
+                            <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource AppTextBrush}" Text="58°"/>
+                        </StackPanel>
+                        <Viewbox Grid.Row="1" Stretch="Fill">
+                            <Canvas Width="94" Height="40">
+                                <Path Data="M0 40V20H6V40Z M8 40V16H14V40Z M16 40V22H22V40Z M24 40V14H30V40Z M32 40V10H38V40Z M40 40V12H46V40Z M48 40V18H54V40Z M56 40V15H62V40Z M64 40V9H70V40Z M72 40V11H78V40Z M80 40V13H86V40Z M88 40V10H94V40Z" Fill="{DynamicResource PartGraphicsBrush}" Opacity="0.6"/>
+                                <Path Data="M0 18 L14 15 L28 17 L42 10 L56 12 L70 7 L82 9 L94 6" Stroke="{DynamicResource AppTextBrush}" StrokeThickness="2" StrokeJoin="Round"/>
+                            </Canvas>
+                        </Viewbox>
+                    </Grid>
+                </Border>
+            </Grid>
+            <Border Classes="card" Padding="10">
+                <Border CornerRadius="{DynamicResource AppControlRadius}" ClipToBounds="True" Height="10" Background="{DynamicResource AppTrackBrush}">
+                    <Grid ColumnDefinitions="5*,4*,3*,2*,2*,6*" ColumnSpacing="2">
+                        <Rectangle Fill="{DynamicResource PartProcessorBrush}"/>
+                        <Rectangle Grid.Column="1" Fill="{DynamicResource PartMemoryBrush}"/>
+                        <Rectangle Grid.Column="2" Fill="{DynamicResource PartStorageBrush}"/>
+                        <Rectangle Grid.Column="3" Fill="{DynamicResource PartNetworkBrush}"/>
+                        <Rectangle Grid.Column="4" Fill="{DynamicResource TemperatureHotBrush}"/>
+                    </Grid>
+                </Border>
+            </Border>
+        </StackPanel>
+    </Grid>
+</UserControl>

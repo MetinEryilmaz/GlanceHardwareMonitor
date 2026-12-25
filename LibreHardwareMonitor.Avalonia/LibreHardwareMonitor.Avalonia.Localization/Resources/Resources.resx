@@ -361,15 +361,6 @@
   <data name="SettingsThemeToolTip" xml:space="preserve">
     <value>Chooses a color scheme from available options.</value>
   </data>
-  <data name="SettingsSystem" xml:space="preserve">
-    <value>System</value>
-  </data>
-  <data name="SettingsLight" xml:space="preserve">
-    <value>Light</value>
-  </data>
-  <data name="SettingsDark" xml:space="preserve">
-    <value>Dark</value>
-  </data>
   <data name="SettingsFontFamily" xml:space="preserve">
     <value>Font family</value>
   </data>
@@ -939,6 +930,42 @@
   </data>
   <data name="OverlayBottom" xml:space="preserve">
     <value>Bottom</value>
+  </data>
+  <data name="NavThemes" xml:space="preserve">
+    <value>Themes</value>
+  </data>
+  <data name="ThemesNote" xml:space="preserve">
+    <value>Click a theme to use it. It also colors the overlay, the widgets and the taskbar display.</value>
+  </data>
+  <data name="ThemeModernDark" xml:space="preserve">
+    <value>Modern dark</value>
+  </data>
+  <data name="ThemeModernDarkNote" xml:space="preserve">
+    <value>Dark blue-grey with pastel colors and round corners.</value>
+  </data>
+  <data name="ThemeModernLight" xml:space="preserve">
+    <value>Modern light</value>
+  </data>
+  <data name="ThemeModernLightNote" xml:space="preserve">
+    <value>White cards on light grey. The overlay and the widgets stay dark.</value>
+  </data>
+  <data name="ThemeClassicDark" xml:space="preserve">
+    <value>Classic dark</value>
+  </data>
+  <data name="ThemeClassicDarkNote" xml:space="preserve">
+    <value>Soft greys and square corners, like the dark theme of the old app.</value>
+  </data>
+  <data name="ThemeClassicBlack" xml:space="preserve">
+    <value>Classic black</value>
+  </data>
+  <data name="ThemeClassicBlackNote" xml:space="preserve">
+    <value>Pure black, thin lines and bright colors, like the black theme of the old app.</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>Same as Windows</value>
+  </data>
+  <data name="ThemeSystemNote" xml:space="preserve">
+    <value>Switches between Modern light and Modern dark together with Windows.</value>
   </data>
   <data name="NavTaskbar" xml:space="preserve">
     <value>Taskbar display</value>

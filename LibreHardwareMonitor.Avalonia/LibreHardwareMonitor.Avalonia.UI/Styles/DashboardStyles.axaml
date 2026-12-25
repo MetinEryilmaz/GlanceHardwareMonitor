@@ -54,7 +54,8 @@
     <!-- Cards -->
     <Style Selector="Border.card">
         <Setter Property="Background" Value="{DynamicResource AppCardBrush}"/>
-        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource AppCardRadius}"/>
+        <Setter Property="BoxShadow" Value="{DynamicResource AppCardShadow}"/>
         <Setter Property="Padding" Value="20,18"/>
         <Setter Property="ClipToBounds" Value="True"/>
     </Style>
@@ -63,7 +64,7 @@
     <Style Selector="Button.navigation">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource AppControlRadius}"/>
         <Setter Property="Padding" Value="12,0"/>
         <Setter Property="MinHeight" Value="44"/>
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
@@ -86,7 +87,7 @@
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource AppControlRadius}"/>
         <Setter Property="Padding" Value="14,0"/>
         <Setter Property="MinHeight" Value="44"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -102,7 +103,7 @@
     <Style Selector="Button.primary">
         <Setter Property="Background" Value="{DynamicResource PartProcessorBrush}"/>
         <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource AppControlRadius}"/>
         <Setter Property="Padding" Value="16,0"/>
         <Setter Property="MinHeight" Value="44"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -136,7 +137,7 @@
         <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}"/>
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="4">
+                <Border Background="{TemplateBinding Background}" BoxShadow="{DynamicResource AppCardShadow}" CornerRadius="{DynamicResource AppSegmentsRadius}" Padding="4">
                     <ItemsPresenter ItemsPanel="{TemplateBinding ItemsPanel}"/>
                 </Border>
             </ControlTemplate>
@@ -161,7 +162,7 @@
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <ControlTemplate>
-                <Border x:Name="Shape" Background="Transparent" CornerRadius="6" MinHeight="36" Padding="14,0">
+                <Border x:Name="Shape" Background="Transparent" CornerRadius="{DynamicResource AppControlRadius}" MinHeight="36" Padding="14,0">
                     <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center"/>
                 </Border>
             </ControlTemplate>
@@ -186,8 +187,8 @@
             <ControlTemplate>
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Background="Transparent">
                     <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center"/>
-                    <Border x:Name="Track" Grid.Column="1" Width="40" Height="22" CornerRadius="11" Padding="3" VerticalAlignment="Center" Background="{DynamicResource AppBorderBrush}">
-                        <Ellipse x:Name="Knob" Width="16" Height="16" HorizontalAlignment="Left" Fill="{DynamicResource AppMutedTextBrush}"/>
+                    <Border x:Name="Track" Grid.Column="1" Width="40" Height="22" CornerRadius="{DynamicResource AppSwitchRadius}" Padding="3" VerticalAlignment="Center" Background="{DynamicResource AppBorderBrush}">
+                        <Border x:Name="Knob" Width="16" Height="16" CornerRadius="{DynamicResource AppKnobRadius}" HorizontalAlignment="Left" Background="{DynamicResource AppMutedTextBrush}"/>
                     </Border>
                 </Grid>
             </ControlTemplate>
@@ -196,9 +197,9 @@
     <Style Selector="ToggleButton.switch:checked /template/ Border#Track">
         <Setter Property="Background" Value="{DynamicResource PartProcessorBrush}"/>
     </Style>
-    <Style Selector="ToggleButton.switch:checked /template/ Ellipse#Knob">
+    <Style Selector="ToggleButton.switch:checked /template/ Border#Knob">
         <Setter Property="HorizontalAlignment" Value="Right"/>
-        <Setter Property="Fill" Value="{DynamicResource AppBackgroundBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}"/>
     </Style>
 
     <!-- Small switches in a row -->
@@ -208,7 +209,7 @@
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <ControlTemplate>
-                <Border x:Name="Shape" Background="Transparent" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="6" MinHeight="32" Padding="10,0">
+                <Border x:Name="Shape" Background="Transparent" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource AppControlRadius}" MinHeight="32" Padding="10,0">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <Path x:Name="Check" Data="M1,5 L4,8 L9,2" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.8" VerticalAlignment="Center" IsVisible="False"/>
                         <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center"/>
@@ -239,12 +240,40 @@
         <Setter Property="Opacity" Value="0.35"/>
     </Style>
 
+    <!-- Themes -->
+    <Style Selector="RadioButton.theme">
+        <Setter Property="VerticalAlignment" Value="Stretch"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Background="{DynamicResource AppCardBrush}" CornerRadius="{DynamicResource AppCardRadius}" ClipToBounds="True">
+                        <ContentPresenter Content="{TemplateBinding Content}"/>
+                    </Border>
+                    <Border BoxShadow="{DynamicResource AppCardShadow}" CornerRadius="{DynamicResource AppCardRadius}"/>
+                    <Border x:Name="Frame" BorderBrush="Transparent" BorderThickness="2" CornerRadius="{DynamicResource AppCardRadius}"/>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="RadioButton.theme:pointerover /template/ Border#Frame">
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}"/>
+    </Style>
+    <Style Selector="RadioButton.theme:checked /template/ Border#Frame">
+        <Setter Property="BorderBrush" Value="{DynamicResource PartProcessorBrush}"/>
+    </Style>
+
+    <!-- Sliders. The Fluent theme fixes the corners of the handle in its template, only a style with a state like :horizontal overrides that. -->
+    <Style Selector="Slider:horizontal /template/ Thumb /template/ Border">
+        <Setter Property="CornerRadius" Value="{DynamicResource AppSliderRadius}"/>
+    </Style>
+
     <!-- Fill bars -->
     <Style Selector="ProgressBar.fill">
         <Setter Property="Height" Value="6"/>
         <Setter Property="MinHeight" Value="6"/>
         <Setter Property="MinWidth" Value="0"/>
-        <Setter Property="CornerRadius" Value="3"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource AppBarRadius}"/>
         <Setter Property="Background" Value="{DynamicResource AppTrackBrush}"/>
         <Setter Property="Foreground" Value="{DynamicResource PartStorageBrush}"/>
     </Style>

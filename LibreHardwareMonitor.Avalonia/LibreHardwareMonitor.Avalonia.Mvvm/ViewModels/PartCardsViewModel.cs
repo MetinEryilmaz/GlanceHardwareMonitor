@@ -140,20 +140,29 @@ public sealed class PartCardViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Gets the colour of a part as a hexadecimal value. The cards lie on top of games and pictures and look the same in the light theme.
+    /// Gets the colour of a part in the current theme as a hexadecimal value.
     /// </summary>
     /// <param name="part">The part.</param>
     /// <returns>The colour.</returns>
     public static string GetColor(HardwarePart part) => part switch
     {
-        HardwarePart.Frames => "#F5E07A",
-        HardwarePart.Processor => "#74B9FF",
-        HardwarePart.Graphics or HardwarePart.VideoMemory => "#A5D86A",
-        HardwarePart.Memory => "#C3B1FF",
-        HardwarePart.Storage => "#F29CC3",
-        HardwarePart.Network => "#4FD1C5",
-        _ => "#D5DADF"
+        HardwarePart.Frames => ThemePalette.Current.Frames,
+        HardwarePart.Processor => ThemePalette.Current.Processor,
+        HardwarePart.Graphics or HardwarePart.VideoMemory => ThemePalette.Current.Graphics,
+        HardwarePart.Memory => ThemePalette.Current.Memory,
+        HardwarePart.Storage => ThemePalette.Current.Storage,
+        HardwarePart.Network => ThemePalette.Current.Network,
+        _ => ThemePalette.Current.Power
     };
+
+    /// <summary>
+    /// Shows the colours of a new theme.
+    /// </summary>
+    internal void RefreshColors(int transparency)
+    {
+        OnPropertyChanged(nameof(Color));
+        SetTransparency(transparency);
+    }
 
     /// <summary>
     /// Mixes a little of the part's colour into the dark background.
@@ -161,16 +170,20 @@ public sealed class PartCardViewModel : ObservableObject
     /// <param name="transparency">The transparency in percent.</param>
     internal void SetTransparency(int transparency)
     {
-        // The memory belongs to the graphics card next to it. A stronger tone keeps the two apart.
-        double share = Part == HardwarePart.VideoMemory ? 0.24 : 0.13;
+        double share = Part == HardwarePart.VideoMemory ? ThemePalette.Current.VideoMemoryTint : ThemePalette.Current.CardTint;
         int color = int.Parse(Color.AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+        int background = int.Parse(ThemePalette.Current.CardBackground.AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
 
-        int Mix(int dark, int shift) => (int)Math.Round(dark + (((color >> shift) & 0xFF) - dark) * share);
+        int Mix(int shift)
+        {
+            int dark = (background >> shift) & 0xFF;
+            return (int)Math.Round(dark + (((color >> shift) & 0xFF) - dark) * share);
+        }
 
         // A trace of background always stays, because Windows drops fully transparent areas.
         int opacity = Math.Max(1, (int)Math.Round((100 - transparency) * 2.55));
 
-        Background = string.Create(CultureInfo.InvariantCulture, $"#{opacity:X2}{Mix(11, 16):X2}{Mix(13, 8):X2}{Mix(14, 0):X2}");
+        Background = string.Create(CultureInfo.InvariantCulture, $"#{opacity:X2}{Mix(16):X2}{Mix(8):X2}{Mix(0):X2}");
     }
 }
 
@@ -293,6 +306,15 @@ public sealed class PartCardsViewModel : ObservableObject
             card.SetTransparency(settings.Transparency);
 
         OnPropertyChanged(nameof(Scale));
+    }
+
+    /// <summary>
+    /// Shows the colours of a new theme.
+    /// </summary>
+    internal void RefreshColors()
+    {
+        foreach (PartCardViewModel card in Groups.SelectMany(group => group.Cards))
+            card.RefreshColors(_settings.Transparency);
     }
 
     /// <summary>

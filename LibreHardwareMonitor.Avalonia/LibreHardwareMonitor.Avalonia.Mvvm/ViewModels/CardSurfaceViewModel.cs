@@ -46,6 +46,11 @@ public sealed class PartSwitchViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Shows the colour of a new theme.
+    /// </summary>
+    internal void RefreshColor() => OnPropertyChanged(nameof(Color));
+
+    /// <summary>
     /// Shows the current name and state.
     /// </summary>
     internal void Refresh()
@@ -233,6 +238,20 @@ public abstract class CardSurfaceViewModel : ObservableObject
         RefreshChoices();
         OnPropertyChanged(nameof(ToggleText));
         OnPropertyChanged(nameof(OrderNote));
+        Update();
+    }
+
+    /// <summary>
+    /// Shows the colours of a new theme.
+    /// </summary>
+    internal void RefreshColors()
+    {
+        Cards.RefreshColors();
+        Preview.RefreshColors();
+
+        foreach (CardItemViewModel item in Items)
+            item.Switch.RefreshColor();
+
         Update();
     }
 

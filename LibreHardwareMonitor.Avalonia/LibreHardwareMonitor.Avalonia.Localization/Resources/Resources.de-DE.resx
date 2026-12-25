@@ -361,15 +361,6 @@
   <data name="SettingsThemeToolTip" xml:space="preserve">
     <value>Wählt ein Farbschema aus den verfügbaren Optionen.</value>
   </data>
-  <data name="SettingsSystem" xml:space="preserve">
-    <value>System</value>
-  </data>
-  <data name="SettingsLight" xml:space="preserve">
-    <value>Hell</value>
-  </data>
-  <data name="SettingsDark" xml:space="preserve">
-    <value>Dunkel</value>
-  </data>
   <data name="SettingsFontFamily" xml:space="preserve">
     <value>Schriftart</value>
   </data>
@@ -939,6 +930,42 @@
   </data>
   <data name="OverlayBottom" xml:space="preserve">
     <value>Unten</value>
+  </data>
+  <data name="NavThemes" xml:space="preserve">
+    <value>Designs</value>
+  </data>
+  <data name="ThemesNote" xml:space="preserve">
+    <value>Klicke auf ein Design, um es zu verwenden. Es färbt auch das Overlay, die Widgets und die Taskleistenanzeige.</value>
+  </data>
+  <data name="ThemeModernDark" xml:space="preserve">
+    <value>Modern dunkel</value>
+  </data>
+  <data name="ThemeModernDarkNote" xml:space="preserve">
+    <value>Dunkles Blaugrau mit Pastellfarben und runden Ecken.</value>
+  </data>
+  <data name="ThemeModernLight" xml:space="preserve">
+    <value>Modern hell</value>
+  </data>
+  <data name="ThemeModernLightNote" xml:space="preserve">
+    <value>Weiße Karten auf Hellgrau. Overlay und Widgets bleiben dunkel.</value>
+  </data>
+  <data name="ThemeClassicDark" xml:space="preserve">
+    <value>Klassisch dunkel</value>
+  </data>
+  <data name="ThemeClassicDarkNote" xml:space="preserve">
+    <value>Sanftes Grau und eckige Kanten, wie das dunkle Design der alten App.</value>
+  </data>
+  <data name="ThemeClassicBlack" xml:space="preserve">
+    <value>Klassisch schwarz</value>
+  </data>
+  <data name="ThemeClassicBlackNote" xml:space="preserve">
+    <value>Reines Schwarz, feine Linien und kräftige Farben, wie das schwarze Design der alten App.</value>
+  </data>
+  <data name="ThemeSystem" xml:space="preserve">
+    <value>Wie Windows</value>
+  </data>
+  <data name="ThemeSystemNote" xml:space="preserve">
+    <value>Wechselt zusammen mit Windows zwischen Modern hell und Modern dunkel.</value>
   </data>
   <data name="NavTaskbar" xml:space="preserve">
     <value>Taskleistenanzeige</value>

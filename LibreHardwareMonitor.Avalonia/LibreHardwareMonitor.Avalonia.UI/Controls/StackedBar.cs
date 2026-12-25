@@ -19,13 +19,15 @@ public sealed class StackedBar : Control
     /// <summary>Defines the <see cref="Track"/> property.</summary>
     public static readonly StyledProperty<IBrush> TrackProperty = AvaloniaProperty.Register<StackedBar, IBrush>(nameof(Track));
 
+    /// <summary>Defines the <see cref="CornerRadius"/> property.</summary>
+    public static readonly StyledProperty<CornerRadius> CornerRadiusProperty = AvaloniaProperty.Register<StackedBar, CornerRadius>(nameof(CornerRadius));
+
     private const double Gap = 2;
-    private const double Radius = 6;
     private const double HatchPitch = 8;
 
     static StackedBar()
     {
-        AffectsRender<StackedBar>(SegmentsProperty, TrackProperty);
+        AffectsRender<StackedBar>(SegmentsProperty, TrackProperty, CornerRadiusProperty);
     }
 
     /// <summary>Gets or sets the parts from left to right.</summary>
@@ -42,12 +44,19 @@ public sealed class StackedBar : Control
         set { SetValue(TrackProperty, value); }
     }
 
+    /// <summary>Gets or sets the corners of the whole bar.</summary>
+    public CornerRadius CornerRadius
+    {
+        get { return GetValue(CornerRadiusProperty); }
+        set { SetValue(CornerRadiusProperty, value); }
+    }
+
     /// <inheritdoc/>
     public override void Render(DrawingContext context)
     {
         Rect bounds = new(Bounds.Size);
 
-        using DrawingContext.PushedState clip = context.PushClip(new RoundedRect(bounds, Radius));
+        using DrawingContext.PushedState clip = context.PushClip(new RoundedRect(bounds, CornerRadius));
         context.FillRectangle(Track, bounds);
 
         if (Segments == null)

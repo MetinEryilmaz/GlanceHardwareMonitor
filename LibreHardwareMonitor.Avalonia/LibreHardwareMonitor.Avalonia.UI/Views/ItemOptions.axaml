@@ -39,7 +39,7 @@
                             <ToggleButton Classes="switch" DockPanel.Dock="Left" Width="180" Margin="0,0,24,0" VerticalAlignment="Top" DataContext="{Binding Switch}"
                                           IsChecked="{Binding IsShown}" AutomationProperties.Name="{Binding Name}">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <Border Width="10" Height="10" CornerRadius="3" VerticalAlignment="Center" Background="{Binding Color, Converter={StaticResource HexBrush}}"/>
+                                    <Border Width="10" Height="10" CornerRadius="{DynamicResource AppDotRadius}" VerticalAlignment="Center" Background="{Binding Color, Converter={StaticResource HexBrush}}"/>
                                     <TextBlock Classes="body" Text="{Binding Name}"/>
                                 </StackPanel>
                             </ToggleButton>
