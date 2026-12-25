@@ -527,7 +527,13 @@
     <value>Überwacht Auslastung, Temperaturen und weitere Messwerte unterstützter Grafikadapter.</value>
   </data>
   <data name="NavTitle" xml:space="preserve">
-    <value>Glance</value>
+    <value>Glance
+Hardware
+Monitor</value>
+  </data>
+  <data name="NavOrigin" xml:space="preserve">
+    <value>Basiert auf
+LibreHardwareMonitor</value>
   </data>
   <data name="NavDashboard" xml:space="preserve">
     <value>Übersicht</value>

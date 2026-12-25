@@ -15,6 +15,7 @@
             <SolidColorBrush x:Key="AppTextBrush" Color="#F1F3F5"/>
             <SolidColorBrush x:Key="AppSoftTextBrush" Color="#C9CED3"/>
             <SolidColorBrush x:Key="AppMutedTextBrush" Color="#A9B0B8"/>
+            <SolidColorBrush x:Key="AppFaintTextBrush" Color="#7A7F85"/>
             <SolidColorBrush x:Key="PartProcessorBrush" Color="#74B9FF"/>
             <SolidColorBrush x:Key="SliderTrackValueFill" Color="#74B9FF"/>
             <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#74B9FF"/>
@@ -41,6 +42,7 @@
             <SolidColorBrush x:Key="AppTextBrush" Color="#14181C"/>
             <SolidColorBrush x:Key="AppSoftTextBrush" Color="#333A41"/>
             <SolidColorBrush x:Key="AppMutedTextBrush" Color="#565F68"/>
+            <SolidColorBrush x:Key="AppFaintTextBrush" Color="#606971"/>
             <SolidColorBrush x:Key="PartProcessorBrush" Color="#1F6FBF"/>
             <SolidColorBrush x:Key="SliderTrackValueFill" Color="#1F6FBF"/>
             <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#1F6FBF"/>
@@ -68,6 +70,7 @@
             <SolidColorBrush x:Key="AppTextBrush" Color="#E9E9E9"/>
             <SolidColorBrush x:Key="AppSoftTextBrush" Color="#CFCFCF"/>
             <SolidColorBrush x:Key="AppMutedTextBrush" Color="#A6A6A6"/>
+            <SolidColorBrush x:Key="AppFaintTextBrush" Color="#838383"/>
             <SolidColorBrush x:Key="PartProcessorBrush" Color="#82AAFF"/>
             <SolidColorBrush x:Key="SliderTrackValueFill" Color="#82AAFF"/>
             <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#82AAFF"/>
@@ -152,6 +155,7 @@
             <SolidColorBrush x:Key="AppTextBrush" Color="#DADADA"/>
             <SolidColorBrush x:Key="AppSoftTextBrush" Color="#C4C4C4"/>
             <SolidColorBrush x:Key="AppMutedTextBrush" Color="#9A9A9A"/>
+            <SolidColorBrush x:Key="AppFaintTextBrush" Color="#757575"/>
             <SolidColorBrush x:Key="PartProcessorBrush" Color="#00E1FD"/>
             <SolidColorBrush x:Key="SliderTrackValueFill" Color="#00E1FD"/>
             <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#00E1FD"/>

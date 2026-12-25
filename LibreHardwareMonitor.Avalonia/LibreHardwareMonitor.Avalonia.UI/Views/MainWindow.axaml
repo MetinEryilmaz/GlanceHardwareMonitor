@@ -18,7 +18,6 @@
                     Design.DataContext="{x:Static mockData:MainWindowDesignData.MainWindow}"
                     Title="{DynamicResource ApplicationTitle}"
                     Icon="{StaticResource LibreHardwareMonitorWindowIcon}"
-                    TitleBarIcon="{StaticResource LibreHardwareMonitorTitleBarIcon}"
                     FontFamily="{Binding GlobalFontFamily, Converter={StaticResource FontFamilyConverter}, Source={x:Static global:Global.FontManager}}"
                     FontSize="{Binding GlobalFontSize, Source={x:Static global:Global.FontManager}}"
                     TitleBarBackground="{DynamicResource AppNavigationBrush}"
@@ -32,17 +31,25 @@
 
     <Grid ColumnDefinitions="Auto,*" Background="{DynamicResource AppBackgroundBrush}">
         <Border MinWidth="184" Padding="12,16" Background="{DynamicResource AppNavigationBrush}">
-            <StackPanel Spacing="4">
-                <TextBlock Classes="body title" Margin="12,0,12,20" Text="{DynamicResource NavTitle}"/>
-                <Button Classes="navigation" Classes.selected="{Binding IsDashboardPage}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static models:AppPage.Dashboard}" Content="{DynamicResource NavDashboard}"/>
-                <Button Classes="navigation" Classes.selected="{Binding IsAppsPage}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static models:AppPage.Apps}" Content="{DynamicResource NavApps}"/>
-                <Button Classes="navigation" Classes.selected="{Binding IsSensorsPage}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static models:AppPage.Sensors}" Content="{DynamicResource NavAllSensors}"/>
-                <Button Classes="navigation" Classes.selected="{Binding IsWidgetsPage}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static models:AppPage.Widgets}" Content="{DynamicResource NavWidgets}"/>
-                <Button Classes="navigation" Classes.selected="{Binding IsOverlayPage}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static models:AppPage.Overlay}" Content="{DynamicResource NavOverlay}"/>
-                <Button IsVisible="{Binding Taskbar.IsSupported}" Classes="navigation" Classes.selected="{Binding IsTaskbarPage}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static models:AppPage.Taskbar}" Content="{DynamicResource NavTaskbar}"/>
-                <Button Classes="navigation" Classes.selected="{Binding IsThemesPage}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static models:AppPage.Themes}" Content="{DynamicResource NavThemes}"/>
-                <Button Classes="navigation" Command="{Binding OpenSettingsCommand}" Content="{DynamicResource NavSettings}"/>
-            </StackPanel>
+            <DockPanel>
+                <TextBlock Classes="body" DockPanel.Dock="Bottom" Margin="12,12,0,0" FontSize="{Binding GlobalFontSize, Source={x:Static global:Global.FontManager}}" Foreground="{DynamicResource AppFaintTextBrush}" Text="{DynamicResource NavOrigin}"/>
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Spacing="4">
+                        <StackPanel Margin="12,0,8,16" Orientation="Horizontal" Spacing="12">
+                            <Image Width="56" Height="56" RenderOptions.BitmapInterpolationMode="HighQuality" Source="{StaticResource ApplicationLogo}"/>
+                            <TextBlock Classes="body title" Margin="0,-2,0,2" VerticalAlignment="Center" LineHeight="{data:ScaleFontBinding Path=GlobalFontSize, Factor=1.5, Source={x:Static global:Global.FontManager}}" Text="{DynamicResource NavTitle}"/>
+                        </StackPanel>
+                        <Button Classes="navigation" Classes.selected="{Binding IsDashboardPage}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static models:AppPage.Dashboard}" Content="{DynamicResource NavDashboard}"/>
+                        <Button Classes="navigation" Classes.selected="{Binding IsAppsPage}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static models:AppPage.Apps}" Content="{DynamicResource NavApps}"/>
+                        <Button Classes="navigation" Classes.selected="{Binding IsSensorsPage}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static models:AppPage.Sensors}" Content="{DynamicResource NavAllSensors}"/>
+                        <Button Classes="navigation" Classes.selected="{Binding IsWidgetsPage}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static models:AppPage.Widgets}" Content="{DynamicResource NavWidgets}"/>
+                        <Button Classes="navigation" Classes.selected="{Binding IsOverlayPage}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static models:AppPage.Overlay}" Content="{DynamicResource NavOverlay}"/>
+                        <Button IsVisible="{Binding Taskbar.IsSupported}" Classes="navigation" Classes.selected="{Binding IsTaskbarPage}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static models:AppPage.Taskbar}" Content="{DynamicResource NavTaskbar}"/>
+                        <Button Classes="navigation" Classes.selected="{Binding IsThemesPage}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static models:AppPage.Themes}" Content="{DynamicResource NavThemes}"/>
+                        <Button Classes="navigation" Command="{Binding OpenSettingsCommand}" Content="{DynamicResource NavSettings}"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
         </Border>
 
         <Grid Grid.Column="1" RowDefinitions="Auto,*">
